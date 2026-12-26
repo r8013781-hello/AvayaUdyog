@@ -6,7 +6,8 @@ import typography from "@tailwindcss/typography";
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./app/**/*.{js,jsx}", "./components/**/*.{js,jsx}"],
+  // lib/ holds the CRM's pop-up messages and badges, which need styles too.
+  content: ["./app/**/*.{js,jsx}", "./components/**/*.{js,jsx}", "./lib/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {

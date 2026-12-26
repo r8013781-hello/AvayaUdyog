@@ -191,7 +191,7 @@ router.post("/sync", requireAuth, requireSuperAdmin, async (req, res, next) => {
     const mapped = {
       NOT_CONFIGURED: [
         503,
-        "Google Business Profile is not connected yet. Add the GOOGLE_* settings (see docs/google-reviews-setup.md).",
+        "Google reviews aren't connected yet. You can add reviews by hand until they are.",
       ],
       TOKEN_REVOKED: [
         502,

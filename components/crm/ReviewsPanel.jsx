@@ -196,8 +196,9 @@ export default function ReviewsPanel() {
           </button>
           <button
             onClick={sync}
-            disabled={syncing}
-            className="btn-primary !px-5 !py-2.5 disabled:opacity-60"
+            disabled={syncing || !google.configured}
+            title={google.configured ? undefined : "Available once Google is connected"}
+            className="btn-primary !px-5 !py-2.5 disabled:pointer-events-none disabled:opacity-50"
           >
             <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
             {syncing ? "Syncing…" : "Sync from Google"}
@@ -209,12 +210,11 @@ export default function ReviewsPanel() {
         <div className="mt-5 flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold-soft/70 p-4">
           <AlertTriangle size={17} className="mt-0.5 shrink-0 text-gold-deep" />
           <div className="text-sm leading-6 text-ink-soft">
-            <p className="font-semibold text-ink">Google isn&apos;t connected yet.</p>
+            <p className="font-semibold text-ink">Google reviews aren&apos;t connected yet.</p>
             <p className="mt-0.5">
-              Automatic sync needs a verified Google Business Profile and approved API access.
-              Until then you can add real reviews by hand — they go through the same approval
-              step. Missing configuration:{" "}
-              <span className="font-mono text-xs">{google.missing.join(", ") || "—"}</span>
+              Once Google approves access and the connection is set up, reviews will arrive here
+              by themselves. Until then, use &ldquo;Add manually&rdquo; for real reviews. They
+              stay off the website until you approve them.
             </p>
           </div>
         </div>
