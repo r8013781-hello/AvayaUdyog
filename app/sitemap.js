@@ -25,6 +25,7 @@ const LAST_MODIFIED = {
   renovation: "2026-12-26",
   insights: "2026-08-23",
   residential: "2026-12-26",
+  luxury: "2026-12-26",
   // Gained the constraints / workflow / phasing / delivery sections.
   commercial: "2026-12-26",
   terms: "2026-08-23",
@@ -55,6 +56,12 @@ export default function sitemap() {
     {
       url: `${SITE_URL}/services/residential-interior-design`,
       lastModified: LAST_MODIFIED.residential,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/services/luxury-home-interiors`,
+      lastModified: LAST_MODIFIED.luxury,
       changeFrequency: "monthly",
       priority: 0.8,
     },

@@ -64,6 +64,26 @@ describe("GET /api/reviews/public", () => {
   });
 });
 
+describe("GET /api/reviews/public/summary", () => {
+  beforeEach(() => query.mockReset());
+
+  it("returns the listing's rating and total without signing in", async () => {
+    query.mockResolvedValueOnce({ rows: [{ count: 14, rating: 4.9, syncedAt: "2026-12-26" }] });
+    const res = await request(app).get("/api/reviews/public/summary");
+    expect(res.body).toMatchObject({ count: 14, rating: 4.9 });
+  });
+
+  it("returns null before the first sync and when the database is down", async () => {
+    query.mockResolvedValueOnce({ rows: [{ count: 0, rating: null }] });
+    expect((await request(app).get("/api/reviews/public/summary")).body).toBeNull();
+
+    query.mockRejectedValueOnce(new Error("down"));
+    const res = await request(app).get("/api/reviews/public/summary");
+    expect(res.status).toBe(200);
+    expect(res.body).toBeNull();
+  });
+});
+
 describe("review moderation is super-admin only", () => {
   beforeEach(() => query.mockReset());
 
@@ -96,7 +116,7 @@ describe("review moderation is super-admin only", () => {
 
   it("allows a super admin to list reviews", async () => {
     mockEmployee({ isSuperAdmin: true });
-    query.mockResolvedValueOnce({ rows: [] });
+    query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ count: 0 }] });
 
     const res = await request(app).get("/api/reviews").set("Authorization", tokenFor(1));
     expect(res.status).toBe(200);

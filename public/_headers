@@ -17,7 +17,7 @@
   # site is confirmed serving correctly over HTTPS on every subdomain — a
   # premature preload is very hard to undo, which is why `preload` is
   # deliberately NOT included here. Add it only after a deliberate decision.
-  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  Strict-Transport-Security: max-age=31536000
 
   # Clickjacking. frame-ancestors in the CSP below is the modern equivalent and
   # takes precedence where both are understood; this stays for older clients.
@@ -72,4 +72,14 @@
   #   WhatsApp     needs no entry at all. wa.me is an ordinary link the visitor
   #                clicks; top-level navigation is not restricted by any
   #                directive here (navigate-to is not shipped in browsers).
-  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.google.com https://www.google.co.in https://googleads.g.doubleclick.net; connect-src 'self' https://avayaudyog.onrender.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://td.doubleclick.net; upgrade-insecure-requests
+  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://lh3.googleusercontent.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.google.com https://www.google.co.in https://googleads.g.doubleclick.net; connect-src 'self' https://avayaudyog.onrender.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://td.doubleclick.net; upgrade-insecure-requests
+
+# ---- Browser caching ----
+# File names under /_next/static contain a hash of their content, so a changed
+# file always gets a new name and the old one can be kept for a year.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Photo names do not change with their content, so these are kept for a week.
+/r/*
+  Cache-Control: public, max-age=604800

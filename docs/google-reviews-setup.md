@@ -52,8 +52,11 @@ email arrives. That is the code working correctly, not a bug.
 
 APIs & Services → **OAuth consent screen**:
 
-- User type **External**, publishing status can stay **Testing**.
-- Add the Google account that manages the Business Profile as a **Test user**.
+- User type **External**.
+- **Publish the app** so its status is **In production**, and do it *before*
+  Step 4. While the status is Testing, Google expires the sign-in after 7 days
+  and syncing stops. Only you ever sign in to it, so it does not need Google's
+  verification; you will just see the "hasn't verified this app" notice once.
 - Add the scope `https://www.googleapis.com/auth/business.manage`.
 
 ## Step 3 — OAuth client
@@ -82,7 +85,7 @@ npm run google:auth -- --locations
 
 - A browser tab opens Google's sign-in. Sign in as the account that **manages
   the Business Profile** and approve. (If you see "Google hasn't verified this
-  app", that is the Testing-mode consent screen — continue.)
+  app", expected for an app only you use — continue.)
 - The script catches the redirect, prints `GOOGLE_REFRESH_TOKEN`, then lists
   every business account and location that account manages.
 - If there is exactly one location, it prints a ready-to-paste block:
@@ -110,7 +113,7 @@ the refresh token — useful later if the token is ever revoked.
 
 ```
 Google Business Profile
-   │  POST /api/reviews/sync   (super admin clicks "Sync from Google")
+   │  lib/reviewSync.js   (automatic, about every 12 hours; or "Sync from Google")
    ▼
 reviews table   ── new rows land as display_status = 'pending'
    │  super admin approves in Portal → Reviews
@@ -123,6 +126,10 @@ marketing site testimonials section
 - The **marketing site never talks to Google.** It only reads approved rows
   from our own backend, so nothing is published that a super admin has not
   chosen.
+- The overall rating on the website covers **every** review on the listing, not
+  only the approved ones. Until the first sync it shows the dated figure in
+  `lib/googleProfile.js`.
+- A review the customer deletes from Google leaves the website at the next sync.
 - Re-syncing is safe: rows upsert on `(source, external_id)`. It refreshes the
   text/rating of an existing review and never flips an approved one back to
   pending or resurrects one that was hidden.
@@ -137,7 +144,7 @@ The CRM shows a specific message. What each means:
 | Message | Fix |
 | --- | --- |
 | *…is not connected yet* | A `GOOGLE_*` var is unset — the banner lists which. |
-| *rejected the saved sign-in* / *refresh token…revoked* | Run `npm run google:auth`, update `GOOGLE_REFRESH_TOKEN`. Refresh tokens die if unused for 6 months or if the consent screen stays in Testing and expires. |
+| *rejected the saved sign-in* / *refresh token…revoked* | Run `npm run google:auth`, update `GOOGLE_REFRESH_TOKEN`. Refresh tokens die if unused for 6 months or after 7 days if the consent screen is still in Testing (Step 2). |
 | *rejected the OAuth client* | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` wrong. |
 | *access is not approved for this project yet* | Step 1 approval hasn't landed. Wait for the email. |
 | *could not find that business location* | `GOOGLE_BUSINESS_ACCOUNT_ID` / `GOOGLE_BUSINESS_LOCATION_ID` wrong — re-run `--locations`. |

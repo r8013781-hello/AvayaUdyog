@@ -13,7 +13,7 @@ import { trackPhoneClick } from "../lib/tracking";
 // any route, not only the homepage.
 //
 // Five at most (__tests__/navigation.test.js enforces it): past that, nothing
-// in a header is emphasised. The four service pages hang off Services rather
+// in a header is emphasised. The service pages hang off Services rather
 // than taking slots of their own — they are the pages that answer what people
 // search for, so they get a sitewide link from the header. Process, Founder
 // and FAQ are homepage sections and stay in the footer.
@@ -30,7 +30,8 @@ const NAV_LINKS = [
 
 const SERVICE_PAGES = [
   { href: "/services/residential-interior-design", label: "Residential Interiors" },
-  { href: "/services/commercial-interior-design", label: "Commercial Interiors" },
+  { href: "/services/luxury-home-interiors", label: "Luxury Homes" },
+  { href: "/services/commercial-interior-design", label: "Offices, Shops & Showrooms" },
   { href: "/services/modular-kitchen", label: "Modular Kitchens" },
   { href: "/services/home-renovation", label: "Home Renovation" },
 ];

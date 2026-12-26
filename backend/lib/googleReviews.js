@@ -126,6 +126,19 @@ function toRating(starRating) {
   return STAR_WORDS[starRating] || null;
 }
 
+/**
+ * Google may add a machine translation to the comment, in either order:
+ *   "<original>\n\n(Translated by Google)\n<translation>"
+ *   "(Translated by Google) <translation>\n\n(Original)\n<original>"
+ * Keep only what the customer wrote.
+ */
+function originalText(comment) {
+  if (!comment) return null;
+  const parts = comment.split("(Original)");
+  const text = parts.length > 1 ? parts[1] : comment.split("(Translated by Google)")[0];
+  return text.trim() || null;
+}
+
 /** Shape one v4 review resource into a row for the `reviews` table. */
 function toRow(review) {
   const rating = toRating(review.starRating);
@@ -136,7 +149,7 @@ function toRow(review) {
     rating,
     // v4 nests the reply, if any, under review.reviewReply — we only ingest
     // the customer's words, never the owner's response.
-    text: review.comment || null,
+    text: originalText(review.comment),
     // NOT review.name. That field is a resource path
     // ("accounts/{a}/locations/{l}/reviews/{r}"), not a URL — storing it here
     // produced a relative href that resolved to a broken path inside the CRM.

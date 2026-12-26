@@ -151,9 +151,32 @@ export default function ReviewsPanel() {
     }
   };
 
+  const pending = reviews.filter((r) => r.displayStatus === "pending");
+
+  const approveAll = async () => {
+    const ok = await confirm({
+      title: `Show ${pending.length} reviews on the website?`,
+      message: "Every review now awaiting review will become public.",
+      confirmText: "Show all",
+    });
+    if (!ok) return;
+    const results = await Promise.allSettled(
+      pending.map((r) => api.updateReview(r.id, { displayStatus: "approved" })),
+    );
+    const failed = results.filter((r) => r.status === "rejected").length;
+    if (failed) {
+      toast.error({
+        title: `${failed} of ${pending.length} couldn't be published`,
+        message: "The rest are live. Try the remaining ones again.",
+      });
+    } else {
+      toast.success({ title: `${pending.length} reviews are now on the website` });
+    }
+    load();
+  };
+
   const visible = filter === "all" ? reviews : reviews.filter((r) => r.displayStatus === filter);
   const approvedCount = reviews.filter((r) => r.displayStatus === "approved").length;
-  const pendingCount = reviews.filter((r) => r.displayStatus === "pending").length;
 
   return (
     <>
@@ -197,10 +220,34 @@ export default function ReviewsPanel() {
         </div>
       )}
 
+      {google.configured && (
+        <div
+          className={`mt-5 flex items-start gap-3 rounded-2xl border p-4 text-sm leading-6 ${
+            google.lastError ? "border-red-200 bg-red-50" : "border-line bg-sage-50"
+          }`}
+        >
+          {google.lastError ? (
+            <AlertTriangle size={17} className="mt-0.5 shrink-0 text-red-600" />
+          ) : (
+            <RefreshCw size={17} className="mt-0.5 shrink-0 text-sage-700" />
+          )}
+          <p className="text-ink-soft">
+            {google.lastError
+              ? `The last sync failed: ${google.lastError}`
+              : "Google is connected. New reviews arrive here automatically, about twice a day."}
+            {google.lastSyncedAt &&
+              ` Last synced ${new Date(google.lastSyncedAt).toLocaleString("en-IN", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}.`}
+          </p>
+        </div>
+      )}
+
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {[
           ["all", `All (${reviews.length})`],
-          ["pending", `Awaiting review (${pendingCount})`],
+          ["pending", `Awaiting review (${pending.length})`],
           ["approved", `Live on website (${approvedCount})`],
           ["hidden", "Hidden"],
         ].map(([id, label]) => (
@@ -216,6 +263,14 @@ export default function ReviewsPanel() {
             {label}
           </button>
         ))}
+        {pending.length > 1 && (
+          <button
+            onClick={approveAll}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-sage-800 px-4 py-2 text-xs font-bold text-white transition hover:bg-sage-900"
+          >
+            <Eye size={13} /> Show all {pending.length} on website
+          </button>
+        )}
       </div>
 
       {loading ? (

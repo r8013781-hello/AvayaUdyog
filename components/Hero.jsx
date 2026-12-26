@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ArrowUpRight, ArrowDown } from "lucide-react";
 import HeroSlideshow, { HERO_SLIDES, HERO_SLIDE_MS } from "./HeroSlideshow";
+import GoogleRatingLink from "./GoogleRatingLink";
+import SectionLink from "./SectionLink";
 import { useContactModal } from "./ContactModalProvider";
 
 const STATS = [
@@ -76,7 +78,7 @@ export default function Hero() {
             </div>
 
             <p
-              className={`display mt-8 text-[2.6rem] text-white sm:text-[4.4rem] lg:text-[5rem] ${enterClass}`}
+              className={`display mt-7 text-[2.6rem] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] sm:text-[4.4rem] lg:w-max ${enterClass}`}
             >
               Where every room
               <br />
@@ -113,6 +115,24 @@ export default function Hero() {
                 View Gallery
               </button>
             </div>
+
+            <GoogleRatingLink dark sourceSection="hero" className={`mt-7 ${enterClass}`} />
+
+            <p className={`mt-4 flex flex-wrap gap-x-8 gap-y-3 text-[1rem] font-semibold ${enterClass}`}>
+              {[
+                { label: "For your home", href: "/#for-homes" },
+                { label: "For your business", href: "/#for-business" },
+              ].map(({ label, href }) => (
+                <SectionLink
+                  key={href}
+                  href={href}
+                  className="inline-flex items-center gap-2 py-1 text-white underline decoration-gold-light underline-offset-[6px] transition-colors hover:text-gold-light"
+                >
+                  {label}
+                  <ArrowDown size={16} aria-hidden="true" />
+                </SectionLink>
+              ))}
+            </p>
 
             {/* Stats */}
             <div

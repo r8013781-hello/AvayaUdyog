@@ -1,95 +1,89 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Star, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import useGoogleRating from "../hooks/useGoogleRating";
 import useReveal from "../hooks/useReveal";
 import { api } from "../lib/api";
 import { trackGoogleReviewClick } from "../lib/tracking";
-
-const GOOGLE_REVIEW_URL = "https://g.page/r/CcWI3rhXDzjpEAE/review";
+import { GOOGLE_PROFILE_URL, GOOGLE_REVIEW_URL } from "../lib/googleProfile";
+import ReviewCard, { GoogleMark, Stars } from "./ReviewCard";
 
 /**
- * Client reviews, sourced from Google.
+ * Client reviews and the studio's Google rating.
  *
- * The site never talks to Google directly. Reviews are synced into the CRM,
- * a super admin approves the ones that should be public, and this component
- * reads only those approved rows from our own backend
- * (GET /api/reviews/public).
+ * The site never talks to Google. The backend copies the listing's reviews
+ * into the CRM, a super admin approves them, and this reads the approved ones
+ * plus the listing's overall rating.
  *
- * There is deliberately NO hardcoded fallback: if nothing has been approved,
- * or the request fails, the section renders nothing rather than showing
- * placeholder quotes. A testimonial with no verifiable source is worse than
- * no testimonial.
- *
- * The carousel behaves identically at every screen size — one horizontal,
- * scroll-snapped, swipeable track, never a grid on desktop and a slider on
- * mobile.
+ * There is deliberately no fallback quote: with nothing approved, or the
+ * request failing, the cards are simply absent. The rating panel and the
+ * review button always stay, because they don't depend on our server.
  */
 export default function Testimonials() {
   const ref = useReveal();
   const trackRef = useRef(null);
-  const [reviews, setReviews] = useState([]);
-  const [state, setState] = useState("loading");
-  const [index, setIndex] = useState(0);
+  const [reviews, setReviews] = useState(null); // null while loading
+  const rating = useGoogleRating();
+  const [position, setPosition] = useState({ first: 0, atStart: true, atEnd: true });
 
   useEffect(() => {
     let cancelled = false;
     api
       .getPublicReviews()
       .then((data) => {
-        if (cancelled) return;
-        const rows = Array.isArray(data) ? data : [];
-        setReviews(rows);
-        setState(rows.length ? "ready" : "empty");
+        // A rating left without a comment has nothing to put on a card.
+        if (!cancelled) setReviews(Array.isArray(data) ? data.filter((r) => r.text) : []);
       })
       .catch(() => {
-        if (!cancelled) setState("empty");
+        if (!cancelled) setReviews([]);
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  /* Keep the dots/arrows in sync with wherever the user has swiped to. */
-  const syncIndex = useCallback(() => {
+  const cardStep = () => {
+    const card = trackRef.current?.querySelector("[data-card]");
+    return card ? card.offsetWidth + 20 /* gap-5 */ : 0;
+  };
+
+  const syncPosition = useCallback(() => {
     const track = trackRef.current;
-    if (!track) return;
-    const card = track.querySelector("[data-card]");
-    if (!card) return;
-    const step = card.offsetWidth + 20; /* card + gap-5 */
-    setIndex(Math.round(track.scrollLeft / step));
+    const step = cardStep();
+    if (!track || !step) return;
+    setPosition({
+      first: Math.round(track.scrollLeft / step),
+      atStart: track.scrollLeft < 4,
+      atEnd: track.scrollLeft + track.clientWidth > track.scrollWidth - 4,
+    });
   }, []);
 
-  const scrollTo = (target) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const card = track.querySelector("[data-card]");
-    if (!card) return;
-    const step = card.offsetWidth + 20;
-    const clamped = Math.max(0, Math.min(target, reviews.length - 1));
-    track.scrollTo({
-      left: clamped * step,
+  useEffect(() => {
+    syncPosition();
+    window.addEventListener("resize", syncPosition);
+    return () => window.removeEventListener("resize", syncPosition);
+  }, [reviews, syncPosition]);
+
+  const move = (direction) => {
+    trackRef.current?.scrollBy({
+      left: direction * cardStep(),
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   };
 
-  /* The cards need approved reviews; the "Review us on Google" CTA below
-     does not. Gate only the carousel on this so the ask stays reachable
-     when nothing has been approved yet, or when the reviews API is
-     temporarily unavailable — which is exactly when we most need reviews.
-     Still no placeholder quotes: no approved review, no card. */
-  const hasReviews = state === "ready" && reviews.length > 0;
-
-  const atStart = index <= 0;
-  const atEnd = index >= reviews.length - 1;
-
-  const trackReviewClick = () => {
+  const trackClick = (ctaType) =>
     trackGoogleReviewClick({
       sourceSection: "testimonials",
       pagePath: window.location.pathname,
-      ctaType: "outbound_link",
+      ctaType,
     });
-  };
+
+  const loading = reviews === null;
+  const hasReviews = !loading && reviews.length > 0;
+  const canScroll = hasReviews && !(position.atStart && position.atEnd);
+  const arrowClass =
+    "flex h-12 w-12 items-center justify-center rounded-full border border-white/30 text-white transition-colors duration-300 hover:border-gold-light hover:text-gold-light disabled:pointer-events-none disabled:opacity-30";
 
   return (
     <section id="testimonials" className="section bg-sage-900">
@@ -103,176 +97,125 @@ export default function Testimonials() {
         {/* The className on a .reveal element must never change across a
             re-render. useReveal adds .is-visible imperatively and then
             unobserves the node, so React rewriting this attribute later
-            strips that class and the element is stuck at opacity 0 forever.
-            Anything conditional goes on the inner wrapper instead. */}
-        <div className="reveal flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
-          {/* With cards below, the heading promises what follows. With none,
-              that promise has nothing under it and the section reads broken —
-              so the empty state says what it actually is: an invitation. Same
-              section, honest copy, still no invented quotes. */}
-          <div className={hasReviews ? "" : "mx-auto max-w-2xl text-center"}>
+            strips that class and the element is stuck at opacity 0 forever. */}
+        <div className="reveal grid items-end gap-9 lg:grid-cols-[1fr_auto] lg:gap-16">
+          <div>
             <span className="eyebrow !text-gold-light">Client Stories</span>
-            {hasReviews ? (
-              <h2 className="display display-fluid mt-6 text-white">
-                Trusted by the people
-                <br />
-                <span className="accent text-gold-light">who live in our work.</span>
-              </h2>
-            ) : (
-              <h2 className="display display-fluid mt-6 text-white">
-                The next review here
-                <br />
-                <span className="accent text-gold-light">could be yours.</span>
-              </h2>
-            )}
+            <h2 className="display display-fluid mt-6 text-white lg:!text-[2.5rem]">
+              Trusted by the people
+              <br />
+              <span className="accent text-gold-light">who live in our work.</span>
+            </h2>
           </div>
 
-          {/* Arrows sit with the heading so the track itself stays edge-to-edge. */}
-          {hasReviews && (
-          <div className="flex shrink-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => scrollTo(index - 1)}
-              disabled={atStart}
-              aria-label="Previous review"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-all duration-300 hover:border-gold/60 hover:text-gold-light disabled:pointer-events-none disabled:opacity-30"
+          <div className="rounded-card border border-white/15 bg-white/[0.07] p-6 sm:p-7">
+            {/* The rating is a claim, so it links to the place that proves it. */}
+            <a
+              href={GOOGLE_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClick("view_profile")}
+              className="group flex items-center gap-5"
             >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTo(index + 1)}
-              disabled={atEnd}
-              aria-label="Next review"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-all duration-300 hover:border-gold/60 hover:text-gold-light disabled:pointer-events-none disabled:opacity-30"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-          )}
-        </div>
-
-        {/* One scroll-snapped track at every breakpoint — native swipe on
-            touch, arrows/keyboard elsewhere. `no-scrollbar` hides the bar
-            without disabling the scrolling itself. */}
-        {hasReviews && (
-        <div
-          ref={trackRef}
-          onScroll={syncIndex}
-          tabIndex={0}
-          role="group"
-          aria-label="Client reviews"
-          className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2 focus:outline-none"
-        >
-          {reviews.map((review) => (
-            <figure
-              key={review.id}
-              data-card
-              className="group relative flex w-[85%] shrink-0 snap-start flex-col rounded-[1.75rem] bg-white p-5 shadow-float sm:w-[47%] sm:p-8 lg:w-[31.5%]"
-            >
-              <span
-                className="absolute right-7 top-4 font-display text-[4rem] leading-none text-sage-900/[0.07]"
-                aria-hidden="true"
-              >
-                &rdquo;
+              <span className="font-display text-[3.25rem] font-semibold leading-none text-white">
+                {rating.rating.toFixed(1)}
               </span>
-
-              {/* Stars only when there is a real rating. A written testimonial
-                  has none, and rendering five empty stars for it would read as
-                  a zero-star review — worse than showing nothing. */}
-              {typeof review.rating === "number" && (
-                <div
-                  className="relative flex gap-1 text-gold"
-                  aria-label={`${review.rating} out of 5 stars`}
-                >
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star
-                      key={n}
-                      size={14}
-                      className={n <= review.rating ? "fill-current" : "opacity-25"}
-                    />
-                  ))}
-                </div>
-              )}
-
-              <blockquote
-                className={`relative flex-1 text-[0.98rem] leading-[1.85] text-ink-soft ${
-                  typeof review.rating === "number" ? "mt-6" : "mt-2"
-                }`}
-              >
-                {review.text}
-              </blockquote>
-
-              <figcaption className="mt-8 flex items-center gap-4 border-t border-line pt-6">
-                <span
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage-100 font-display text-lg text-sage-700 ring-1 ring-line-strong"
-                  aria-hidden="true"
-                >
-                  {review.authorName?.[0] || "·"}
+              <span className="min-w-0">
+                <Stars rating={rating.rating} size={20} className="text-gold-light" />
+                <span className="mt-1.5 flex items-center gap-2 text-[0.94rem] font-semibold text-white">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white">
+                    <GoogleMark size={14} />
+                  </span>
+                  <span className="underline decoration-white/40 underline-offset-4 transition-colors group-hover:decoration-gold-light">
+                    {rating.count} reviews on Google
+                  </span>
                 </span>
-                <div className="min-w-0">
-                  <p className="truncate font-display text-[1.05rem] font-semibold text-ink">
-                    {review.authorName}
-                  </p>
-                  {/* Never label a transcribed testimonial a Google review.
-                      "Google review" means Google verified it; these did not
-                      come from there, so they say what they actually are. */}
-                  <p className="mt-0.5 text-[0.72rem] font-bold uppercase tracking-label text-sage-600">
-                    {review.source === "google"
-                      ? "Google review"
-                      : review.authorRole || "Client testimonial"}
-                  </p>
-                </div>
-              </figcaption>
-            </figure>
-          ))}
+                {rating.checked && (
+                  <span className="mt-1.5 block text-[0.8rem] text-sage-100/80">
+                    As of {rating.checked}
+                  </span>
+                )}
+              </span>
+            </a>
+            <a
+              href={GOOGLE_REVIEW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClick("outbound_link")}
+              className="btn mt-6 w-full border border-gold-light/60 px-6 py-3.5 text-gold-light hover:border-gold-light hover:bg-white/10"
+            >
+              Review us on Google
+            </a>
+          </div>
         </div>
-        )}
 
-        {/* Progress dots double as direct navigation. */}
-        {hasReviews && reviews.length > 1 && (
-          <div className="mt-8 flex justify-center gap-2">
-            {reviews.map((review, i) => (
-              <button
-                key={review.id}
-                type="button"
-                onClick={() => scrollTo(i)}
-                aria-label={`Go to review ${i + 1}`}
-                aria-current={i === index}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === index ? "w-7 bg-gold-light" : "w-1.5 bg-white/30 hover:bg-white/60"
-                }`}
+        {loading && (
+          <div className="mt-10 flex gap-5 overflow-hidden" aria-hidden="true">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-64 w-[86%] shrink-0 rounded-card bg-white/[0.07] motion-safe:animate-pulse sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)]"
               />
             ))}
           </div>
         )}
 
-        <div className="reveal mt-10 flex flex-col items-center gap-4 text-center" data-reveal-delay="0.1s">
-          <p className="max-w-xl text-[0.94rem] leading-[1.75] text-sage-100/80">
-            Worked with Avaya Udyog? We&apos;d value an honest review of your experience.
-          </p>
-          <a
-            href={GOOGLE_REVIEW_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={trackReviewClick}
-            className="btn border border-gold-light/55 bg-transparent px-6 py-3 text-gold-light transition hover:-translate-y-0.5 hover:border-gold-light hover:bg-white/10"
+        {/* One scroll-snapped track at every size: swipe on touch, arrows and
+            keyboard elsewhere. */}
+        {hasReviews && (
+          <div
+            ref={trackRef}
+            onScroll={syncPosition}
+            tabIndex={0}
+            role="group"
+            aria-label="Client reviews"
+            className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-light"
           >
-            Review us on Google
-          </a>
-        </div>
+            {reviews.map((review) => (
+              <ReviewCard key={review.id} review={review} />
+            ))}
+          </div>
+        )}
 
-        <div
-          className="reveal mx-auto mt-12 flex max-w-2xl items-center justify-center gap-3.5 rounded-[1.5rem] border border-white/15 bg-white/[0.06] px-5 py-4 backdrop-blur-sm sm:rounded-full sm:px-7"
-          data-reveal-delay="0.2s"
+        {canScroll && (
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <p className="text-[0.9rem] tabular-nums text-sage-100/80">
+              {position.atEnd ? reviews.length : position.first + 1} of {reviews.length}
+            </p>
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => move(-1)}
+                disabled={position.atStart}
+                aria-label="Previous review"
+                className={arrowClass}
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                onClick={() => move(1)}
+                disabled={position.atEnd}
+                aria-label="Next review"
+                className={arrowClass}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <p
+          className="reveal mx-auto mt-12 flex max-w-2xl items-center justify-center gap-3.5 text-center text-[0.94rem] leading-[1.7] text-sage-100/80"
+          data-reveal-delay="0.1s"
         >
-          <ShieldCheck size={18} className="flex-shrink-0 text-gold-light" />
-          <p className="text-center text-[0.9rem] leading-[1.7] text-sage-100/80">
-            Every client receives the same promise —{" "}
+          <ShieldCheck size={20} className="hidden shrink-0 text-gold-light sm:block" />
+          <span>
+            Every client receives the same promise:{" "}
             <span className="font-semibold text-white">homely atmosphere, home-like care</span>, and
             100% satisfaction.
-          </p>
-        </div>
+          </span>
+        </p>
       </div>
     </section>
   );

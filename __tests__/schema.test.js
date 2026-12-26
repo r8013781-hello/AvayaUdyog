@@ -100,6 +100,8 @@ describe("claims embedded in schema", () => {
     expect(json.match(/"@id":/g)).toHaveLength(1);
     expect(json.match(/PostalAddress/g)).toHaveLength(1);
     expect(localBusinessSchema.address.addressLocality).toBe("Kolkata");
+    // The owner wants the site to say only "Kolkata, West Bengal".
+    expect(localBusinessSchema.address.streetAddress).toBeUndefined();
     expect(localBusinessSchema.address.addressCountry).toBe("IN");
   });
 

@@ -25,8 +25,10 @@ export function useContactModal() {
 
 export default function ContactModalProvider({ children }) {
   const [isOpen, setIsOpen] = useState(false);
-  const open = (triggerSource = "unknown") => {
+  const [projectType, setProjectType] = useState("");
+  const open = (triggerSource = "unknown", nextProjectType = "") => {
     trackConsultationOpen(triggerSource);
+    setProjectType(nextProjectType);
     setIsOpen(true);
   };
   const close = () => setIsOpen(false);
@@ -34,7 +36,7 @@ export default function ContactModalProvider({ children }) {
   return (
     <ContactModalContext.Provider value={{ open }}>
       {children}
-      <ContactPanel isOpen={isOpen} onClose={close} />
+      <ContactPanel isOpen={isOpen} onClose={close} projectType={projectType} />
     </ContactModalContext.Provider>
   );
 }

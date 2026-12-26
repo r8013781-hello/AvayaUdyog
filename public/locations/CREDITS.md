@@ -36,12 +36,3 @@ here are resized/recompressed for web delivery; content unaltered.
   portfolio context.
 - **Not a substitute** for the real evidence a location page still needs:
   confirmed coverage and, ideally, a real photographed project in that area.
-
-## Coverage gaps
-
-Only 5 of the 9 priority-tier markets from the territory plan have an image
-here (Kolkata generic, New Town, Salt Lake/Sector V, Ballygunge, Howrah).
-Alipore, Behala, Mukundapur and North Kolkata do not yet — source on the same
-basis (Wikimedia Commons, CC BY-SA/CC0/CC BY, landscape orientation, no
-watermark, verified license via the Commons API) if/when those pages move
-toward publishable.

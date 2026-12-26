@@ -94,12 +94,63 @@ describe("sync success", () => {
       { externalId: "a", authorName: "A", authorPhotoUrl: null, rating: 5, text: "x", reviewUrl: null, reviewedAt: null },
       { externalId: "b", authorName: "B", authorPhotoUrl: null, rating: 4, text: "y", reviewUrl: null, reviewedAt: null },
     ]);
-    query.mockResolvedValueOnce({ rows: [{ isInsert: true }] });
-    query.mockResolvedValueOnce({ rows: [{ isInsert: false }] });
+    query.mockResolvedValueOnce({ rows: [{ isInsert: true }, { isInsert: false }] });
 
     const res = await request(app).post("/api/reviews/sync").set("Authorization", token);
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ synced: 2, inserted: 1, updated: 1 });
+  });
+
+  it("sends a review Google returned twice to the database once", async () => {
+    mockSuperAdmin();
+    const review = { externalId: "a", authorName: "A", rating: 5 };
+    fetchReviews.mockResolvedValueOnce([review, review]);
+    query.mockResolvedValueOnce({ rows: [{ isInsert: true }] });
+
+    const res = await request(app).post("/api/reviews/sync").set("Authorization", token);
+
+    expect(res.body.synced).toBe(1);
+    expect(JSON.parse(query.mock.calls[1][1][0])).toHaveLength(1);
+  });
+});
+
+describe("automatic sync", () => {
+  const { syncIfStale } = require("../lib/reviewSync");
+  const { isConfigured } = require("../lib/googleReviews");
+  const syncedHoursAgo = (hours) => ({
+    rows: [{ count: 14, rating: 5, syncedAt: new Date(Date.now() - hours * 3600e3) }],
+  });
+
+  beforeEach(() => {
+    jest.spyOn(console, "log").mockImplementation(() => {});
+    jest.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("does nothing until Google is connected", async () => {
+    isConfigured.mockReturnValueOnce(false);
+    await syncIfStale();
+    expect(query).not.toHaveBeenCalled();
+    expect(fetchReviews).not.toHaveBeenCalled();
+  });
+
+  it("skips when the last sync is recent", async () => {
+    query.mockResolvedValueOnce(syncedHoursAgo(2));
+    await syncIfStale();
+    expect(fetchReviews).not.toHaveBeenCalled();
+  });
+
+  it("runs when the last sync is old", async () => {
+    query.mockResolvedValueOnce(syncedHoursAgo(13)).mockResolvedValueOnce({ rows: [] });
+    fetchReviews.mockResolvedValueOnce([]);
+    await syncIfStale();
+    expect(fetchReviews).toHaveBeenCalledTimes(1);
+  });
+
+  it("never throws, so a Google failure cannot take the server down", async () => {
+    query.mockResolvedValueOnce({ rows: [{ count: 0 }] });
+    fetchReviews.mockRejectedValueOnce(taggedError("ACCESS_DENIED"));
+    await expect(syncIfStale()).resolves.toBeUndefined();
   });
 });

@@ -27,7 +27,7 @@ export default function StatStrip({ className = "" }) {
             <span className="block font-display text-[1.6rem] font-semibold leading-none tracking-[-0.03em] text-sage-700 sm:text-[2.2rem]">
               {stat.value}
             </span>
-            <span className="mt-2.5 block text-[0.62rem] font-bold uppercase tracking-label text-ink-muted sm:text-[0.72rem]">
+            <span className="mt-2.5 block text-[0.62rem] font-bold uppercase tracking-[0.06em] text-ink-muted sm:text-[0.72rem] sm:tracking-label">
               {stat.label}
             </span>
           </dd>

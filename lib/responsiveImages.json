@@ -8,17 +8,36 @@
     800,
     1100
   ],
+  "/commercial/office-boardroom.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/commercial/office-workspace.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/commercial/shop-wooden-cabinets.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/commercial/showroom-furniture.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
   "/gallery/g1-1505693416388.webp": [
     480,
     800,
     900
   ],
   "/gallery/g2-1494526585095.webp": [
-    480,
-    800,
-    900
-  ],
-  "/gallery/g6-1497366754035.webp": [
     480,
     800,
     900
@@ -38,6 +57,11 @@
     800,
     1024
   ],
+  "/gallery/renders/bedroom/bedroom-render-09.jpg": [
+    480,
+    800,
+    1024
+  ],
   "/gallery/renders/bedroom/bedroom-render-12.jpg": [
     480,
     800,
@@ -45,6 +69,21 @@
     1600
   ],
   "/gallery/renders/dining-room/dining-room-render-01.jpg": [
+    480,
+    800,
+    1024
+  ],
+  "/gallery/renders/dining-room/dining-room-render-04.jpg": [
+    480,
+    800,
+    1080
+  ],
+  "/gallery/renders/foyer/foyer-render-01.jpg": [
+    480,
+    800,
+    1024
+  ],
+  "/gallery/renders/foyer/foyer-render-02.jpg": [
     480,
     800,
     1024
@@ -62,6 +101,27 @@
     480,
     800,
     1080
+  ],
+  "/gallery/renders/living-room/living-room-render-05.jpg": [
+    480,
+    800,
+    1024
+  ],
+  "/gallery/renders/living-room/living-room-render-06.jpg": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/gallery/renders/living-room/living-room-render-08.jpg": [
+    480,
+    800,
+    1024
+  ],
+  "/gallery/renders/pooja-unit/pooja-unit-render-01.jpg": [
+    480,
+    800,
+    1024
   ],
   "/gallery/site-work/feature-wall-craftsmen-at-work.jpg": [
     480,
@@ -109,12 +169,6 @@
     727
   ],
   "/services/s1-residential.webp": [
-    480,
-    800,
-    1200,
-    1400
-  ],
-  "/services/s2-commercial.webp": [
     480,
     800,
     1200,

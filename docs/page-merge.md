@@ -1,6 +1,9 @@
 # Page merge — /about, /process and /services folded into the homepage
 
-## ⚠ Required before this ships: four redirect changes on the host
+## Redirects on the host — done 2026-12-26
+
+All four rows below were set in the Render dashboard (Redirects/Rewrites) on
+2026-12-26. The text is kept as the record of why they exist.
 
 These three URLs are **live and indexed today**. After this deploy the build no
 longer produces them, so without redirects they become 404s for real visitors

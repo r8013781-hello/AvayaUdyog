@@ -9,13 +9,13 @@ import { useContactModal } from "./ContactModalProvider";
  * without a second tracking implementation — useContactModal() already
  * fires trackConsultationOpen() with whatever trigger_source is passed in.
  */
-export default function PageCTAButton({ triggerSource, children, className = "" }) {
+export default function PageCTAButton({ triggerSource, projectType, children, className = "" }) {
   const openContactModal = useContactModal();
 
   return (
     <button
       type="button"
-      onClick={() => openContactModal(triggerSource)}
+      onClick={() => openContactModal(triggerSource, projectType)}
       className={`btn-primary group ${className}`}
     >
       {children}

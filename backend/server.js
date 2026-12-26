@@ -26,6 +26,7 @@ const employeesRoutes = require("./routes/employees");
 const reviewsRoutes = require("./routes/reviews");
 const receiptsRoutes = require("./routes/receipts");
 const { query } = require("./lib/db");
+const { startAutoSync } = require("./lib/reviewSync");
 
 const app = express();
 
@@ -128,6 +129,7 @@ app.use((err, req, res, next) => {
 const port = process.env.PORT || 3001;
 if (require.main === module) {
   const server = app.listen(port, () => console.log(`Avaya Udyog CRM API listening on port ${port}`));
+  startAutoSync();
 
   // Last line of defence. A bug that throws outside a request handler (or an
   // async rejection nothing awaited) would otherwise take the process down

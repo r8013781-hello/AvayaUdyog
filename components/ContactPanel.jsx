@@ -17,8 +17,11 @@ import {
 } from "lucide-react";
 import { loadEnquiryDraft, clearEnquiryDraft, clearLegacyInbox } from "../lib/crmIntake";
 import { createEnquirySubmitter } from "../lib/enquirySubmission";
+import { GOOGLE_PROFILE_URL, STUDIO } from "../lib/googleProfile";
+import { COMMERCIAL_PROJECT, PROJECT_TYPES } from "../lib/projectTypes";
 import { api, onSlowRequest, warmUpApi } from "../lib/api";
 import {
+  trackDirectionsClick,
   trackPhoneClick,
   trackEmailClick,
   trackWhatsAppClick,
@@ -50,8 +53,7 @@ const REQUIRED_FIELDS = ["name", "phone", "message"];
 
 // One optional qualification field — a closed list, not a required question.
 // Keeps this the same shape as the rest of the form: nothing new to type,
-// one tap to answer or skip entirely.
-const PROJECT_TYPES = ["Residential", "Renovation", "Modular Kitchen", "Commercial / Office", "Not sure yet"];
+// one tap to answer or skip entirely. The list is lib/projectTypes.js.
 
 /**
  * One submitter for the module, not one per mount. Both the duplicate guard
@@ -61,7 +63,7 @@ const PROJECT_TYPES = ["Residential", "Renovation", "Modular Kitchen", "Commerci
  */
 const submitter = createEnquirySubmitter({ submit: (formData) => api.submitEnquiry(formData) });
 
-export default function ContactPanel({ isOpen, onClose }) {
+export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
   const [formData, setFormData] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
@@ -110,6 +112,12 @@ export default function ContactPanel({ isOpen, onClose }) {
       return { ...emptyForm, ...draft };
     });
   }, [isOpen]);
+
+  /* A button on a business page already says what the project is. */
+  useEffect(() => {
+    if (!isOpen || !projectType) return;
+    setFormData((prev) => (prev.project_type ? prev : { ...prev, project_type: projectType }));
+  }, [isOpen, projectType]);
 
   /* Lock the page, move focus in, and wire Escape while the drawer is open. */
   useEffect(() => {
@@ -402,8 +410,8 @@ export default function ContactPanel({ isOpen, onClose }) {
                       className={fieldClass("project_type")}
                     >
                       <option value="">Project type (optional)</option>
-                      {PROJECT_TYPES.map((type) => (
-                        <option key={type} value={type}>{type}</option>
+                      {PROJECT_TYPES.map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
                       ))}
                     </select>
                   </div>
@@ -418,7 +426,11 @@ export default function ContactPanel({ isOpen, onClose }) {
                         id="contact-message"
                         name="message"
                         required
-                        placeholder="Briefly describe your project..."
+                        placeholder={
+                          formData.project_type === COMMERCIAL_PROJECT
+                            ? "Your business, the area in sq ft, and when you want to open..."
+                            : "Briefly describe your project..."
+                        }
                         value={formData.message}
                         onChange={handleInputChange}
                         rows="4"
@@ -514,8 +526,18 @@ export default function ContactPanel({ isOpen, onClose }) {
                   Our location
                 </p>
                 <p className="mt-1 text-[0.9rem] font-semibold text-ink">
-                  Kolkata, West Bengal
+                  {STUDIO.city}, {STUDIO.region}
                 </p>
+                <a
+                  href={GOOGLE_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackDirectionsClick("contact_panel")}
+                  className="mt-1.5 inline-block py-0.5 text-[0.85rem] font-semibold text-sage-700 underline decoration-gold/60 underline-offset-4 hover:decoration-gold-deep"
+                >
+                  Get directions
+                </a>
+                <p className="mt-1.5 text-[0.85rem] text-ink-soft">Open: {STUDIO.hoursText}</p>
                 <p className="mt-0.5 text-[0.8rem] text-ink-muted">
                   Serving clients across India
                 </p>

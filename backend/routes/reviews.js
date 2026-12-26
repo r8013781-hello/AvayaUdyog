@@ -2,7 +2,7 @@ const express = require("express");
 const Joi = require("joi");
 const { query } = require("../lib/db");
 const { requireAuth, requireSuperAdmin } = require("../middleware/auth");
-const { fetchReviews, isConfigured, missingConfig } = require("../lib/googleReviews");
+const { STILL_PUBLISHED, runSync, ratingSummary, syncStatus } = require("../lib/reviewSync");
 
 const router = express.Router();
 
@@ -27,7 +27,7 @@ router.get("/public", async (req, res) => {
               author_photo_url AS "authorPhotoUrl",
               rating, text, review_url AS "reviewUrl", reviewed_at AS "reviewedAt", source
          FROM reviews
-        WHERE display_status = 'approved'
+        WHERE display_status = 'approved' AND ${STILL_PUBLISHED}
         ORDER BY display_order ASC, reviewed_at DESC NULLS LAST, id DESC`,
     );
     // Cached briefly at the edge/CDN if one is in front of the API — approval
@@ -41,6 +41,18 @@ router.get("/public", async (req, res) => {
     // visitor's console.
     res.set("Cache-Control", "no-store");
     res.json([]);
+  }
+});
+
+/** The listing's overall Google rating, or null before the first sync. */
+router.get("/public/summary", async (req, res) => {
+  try {
+    const summary = await ratingSummary();
+    res.set("Cache-Control", "public, max-age=300");
+    res.json(summary);
+  } catch {
+    res.set("Cache-Control", "no-store");
+    res.json(null);
   }
 });
 
@@ -58,7 +70,7 @@ router.get("/", requireAuth, requireSuperAdmin, async (req, res, next) => {
     );
     res.json({
       reviews: result.rows,
-      google: { configured: isConfigured(), missing: missingConfig() },
+      google: await syncStatus(),
     });
   } catch (err) {
     next(err);
@@ -169,46 +181,10 @@ router.delete("/:id", requireAuth, requireSuperAdmin, async (req, res, next) => 
   }
 });
 
-/**
- * Pull from Google. Upserts on (source, external_id) so re-syncing refreshes
- * existing rows without resurrecting anything a super admin already hid, and
- * without ever flipping an approved review back to pending.
- */
+/** Pull from Google now, without waiting for the automatic sync. */
 router.post("/sync", requireAuth, requireSuperAdmin, async (req, res, next) => {
   try {
-    const incoming = await fetchReviews();
-    let inserted = 0;
-    let updated = 0;
-
-    for (const review of incoming) {
-      const result = await query(
-        `INSERT INTO reviews (source, external_id, author_name, author_photo_url, rating,
-                              text, review_url, reviewed_at, synced_at)
-         VALUES ('google', $1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP)
-         ON CONFLICT (source, external_id) WHERE external_id IS NOT NULL
-         DO UPDATE SET author_name = EXCLUDED.author_name,
-                       author_photo_url = EXCLUDED.author_photo_url,
-                       rating = EXCLUDED.rating,
-                       text = EXCLUDED.text,
-                       reviewed_at = EXCLUDED.reviewed_at,
-                       synced_at = CURRENT_TIMESTAMP,
-                       updated_at = CURRENT_TIMESTAMP
-         RETURNING (xmax = 0) AS "isInsert"`,
-        [
-          review.externalId,
-          review.authorName,
-          review.authorPhotoUrl,
-          review.rating,
-          review.text,
-          review.reviewUrl,
-          review.reviewedAt,
-        ],
-      );
-      if (result.rows[0]?.isInsert) inserted += 1;
-      else updated += 1;
-    }
-
-    res.json({ synced: incoming.length, inserted, updated });
+    res.json(await runSync());
   } catch (err) {
     // Each failure mode gets its own status + a message a super admin can act
     // on without reading server logs. See lib/googleReviews.js for the codes.

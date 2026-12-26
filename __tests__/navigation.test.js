@@ -135,6 +135,7 @@ describe("navigation lists", () => {
     const pages = linkList(source("components/Navbar.jsx"), "SERVICE_PAGES");
     [
       "residential-interior-design",
+      "luxury-home-interiors",
       "commercial-interior-design",
       "modular-kitchen",
       "home-renovation",
@@ -160,6 +161,8 @@ describe("navigation lists", () => {
       founder: "components/AboutCompany.jsx",
       faq: "components/FAQ.jsx",
       "which-service": "components/ServicesMore.jsx",
+      "for-homes": "components/AudienceRoutes.jsx",
+      "for-business": "components/AudienceRoutes.jsx",
       "your-part": "components/YourPart.jsx",
       principles: "components/Principles.jsx",
     };

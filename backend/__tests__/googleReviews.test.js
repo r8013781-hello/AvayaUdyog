@@ -67,6 +67,12 @@ describe("googleReviews", () => {
       });
     });
 
+    it("keeps the customer's own words, not Google's translation", () => {
+      const text = (comment) => googleReviews.toRow({ comment, starRating: "FIVE" }).text;
+      expect(text("Khub bhalo\n\n(Translated by Google)\nVery good")).toBe("Khub bhalo");
+      expect(text("(Translated by Google) Very good\n\n(Original)\nKhub bhalo")).toBe("Khub bhalo");
+    });
+
     it("falls back to a placeholder name and null photo", () => {
       const row = googleReviews.toRow({ reviewId: "x", starRating: "FIVE" });
       expect(row.authorName).toBe("Google user");

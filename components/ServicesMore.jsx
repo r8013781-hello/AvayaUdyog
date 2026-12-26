@@ -1,53 +1,12 @@
 import Link from "next/link";
-import { ArrowUpRight, CookingPot, Hammer, Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { responsive } from "../lib/responsiveImage";
-
-/**
- * The rest of the service range, plus routing by situation — merged onto the
- * homepage from the standalone /services hub, which no longer exists.
- *
- * Two things came across, and only two, because the homepage already carries
- * the hub's main job:
- *
- *   1. The two services the editorial Services section above does not show.
- *      That section covers Residential, Commercial, Design Consultation and
- *      Turnkey Execution with photography. Modular Kitchens and Renovation
- *      have their own pages and had no route in from the homepage at all —
- *      without these two cards, merging the hub away would have orphaned them.
- *
- *   2. The decision-routing list. This was the most useful thing on the hub
- *      and it is not duplicated anywhere: it maps what a visitor actually
- *      arrives thinking ("only the kitchen is the problem") onto what the
- *      studio calls it. A capability list makes people guess; this does not.
- *
- * The hub's six-card grid and its three PRINCIPLES were NOT merged. The grid
- * restated services already shown editorially above, and the principles were a
- * near-duplicate of the /about ones now in Principles.jsx. Carrying both across
- * would have made the homepage longer without telling anyone anything new,
- * which is the opposite of the point of merging.
- */
-const MORE_SERVICES = [
-  {
-    icon: CookingPot,
-    title: "Modular Kitchens",
-    href: "/services/modular-kitchen",
-    text: "Kitchens planned around how you actually cook and host, then built with cabinetry and hardware chosen to survive that use for years.",
-    scope: ["Layout planning", "Cabinetry", "Hardware", "Finishes"],
-  },
-  {
-    icon: Hammer,
-    title: "Renovation",
-    href: "/services/home-renovation",
-    text: "Reworking a space you already live in — a different problem from fitting out an empty flat, and one that has to be sequenced around your life.",
-    scope: ["Full-home", "Room-level", "Sequencing"],
-  },
-];
 
 /**
  * Routing by situation rather than by service name.
  *
- * Every destination is a page or a section that exists. The first four go to
- * the four service pages that remain standalone; the next two are sections of
+ * Every destination is a page or a section that exists. The first six go to
+ * the standalone service pages; the next two are sections of
  * this same homepage; the last is the cost article's worksheet.
  */
 const DECISION_PATHS = [
@@ -57,6 +16,13 @@ const DECISION_PATHS = [
       "A full residential fit-out: layout, joinery, finishes and services from a bare shell. This is the most straightforward case to plan, because nothing has to be worked around and every decision is still open.",
     href: "/services/residential-interior-design",
     linkLabel: "Residential interiors",
+  },
+  {
+    situation: "We want the whole home designed and made for us.",
+    answer:
+      "Luxury home interiors. The rooms, the furniture and the materials are designed together as one idea, then built and furnished by the same studio.",
+    href: "/services/luxury-home-interiors",
+    linkLabel: "Luxury home interiors",
   },
   {
     situation: "We are living here and something has to change.",
@@ -77,7 +43,14 @@ const DECISION_PATHS = [
     answer:
       "Commercial. The design overlaps with residential; the constraints do not — a lease, a landlord, building services, multiple approvers and a date that costs money if it slips.",
     href: "/services/commercial-interior-design",
-    linkLabel: "Commercial interiors",
+    linkLabel: "Office interiors",
+  },
+  {
+    situation: "We are opening or refitting a shop or showroom.",
+    answer:
+      "Commercial, starting from what you sell. How customers move, how the product is lit and where stock is kept are settled first, then the work is planned back from your opening date.",
+    href: "/services/commercial-interior-design",
+    linkLabel: "Shop and showroom interiors",
   },
   {
     situation: "We have ideas but no plan, and we are not ready to build.",
@@ -127,45 +100,6 @@ export default function ServicesMore() {
 
       <div className="shell relative">
         <div className="max-w-2xl">
-          <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">Also In Scope</span>
-          <h2 className="display mt-6 text-[2.2rem] text-white sm:text-4xl">
-            Two more ways a project{" "}
-            <span className="accent text-gold-light">takes shape.</span>
-          </h2>
-        </div>
-
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
-          {MORE_SERVICES.map(({ icon: Icon, title, href, text, scope }) => (
-            <Link
-              key={title}
-              href={href}
-              className="group flex flex-col rounded-[1.5rem] border border-white/25 bg-white/10 p-7 shadow-lift backdrop-blur-xl transition-all hover:-translate-y-1 hover:border-white/40 hover:bg-white/[0.15]"
-            >
-              <div className="flex items-center gap-3">
-                <Icon size={17} strokeWidth={1.7} className="text-gold-light" aria-hidden="true" />
-                <h3 className="font-display text-[1.3rem] font-semibold text-white">{title}</h3>
-              </div>
-              <p className="mt-3.5 text-[0.94rem] leading-[1.8] text-white/75">{text}</p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {scope.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-full border border-white/25 bg-white/5 px-3 py-1 text-[0.8rem] font-semibold text-white/85"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-[0.84rem] font-bold uppercase tracking-label text-gold-light">
-                Read more
-                <ArrowUpRight size={14} />
-              </span>
-            </Link>
-          ))}
-        </div>
-
-        {/* ---------- Routing by situation ---------- */}
-        <div className="mt-14 max-w-2xl">
           <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">Choosing</span>
           <h2 className="display mt-6 text-[2.2rem] text-white sm:text-4xl">
             Start from the problem,{" "}

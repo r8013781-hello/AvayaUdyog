@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import SectionLink from "./SectionLink";
+import { ForBusiness, ForHomes } from "./AudienceRoutes";
 import { ArrowUpRight } from "lucide-react";
 import useReveal from "../hooks/useReveal";
 import { handleImageError } from "../lib/imageFallback";
@@ -9,33 +10,9 @@ import { imageSize } from "../lib/imageDimensions";
 import { useContactModal } from "./ContactModalProvider";
 import { responsive } from "../lib/responsiveImage";
 
-/* Editorial, alternating image/text blocks rather than an icon-grid of
-   cards — the photography carries each service instead of a generic glyph. */
+/* The two ways to work with the studio, whatever the space. Homes and business
+   have their own sections above these, in AudienceRoutes.jsx. */
 const SERVICES = [
-  {
-    title: "Residential Interiors",
-    id: "residential-interiors",
-    tag: "Homes",
-    // Services with a dedicated page link to it instead of opening the
-    // contact modal. Before this, both pages had a single inbound internal
-    // link each and were effectively orphaned — the section describing a
-    // service is the most natural place to send a reader deeper into it.
-    href: "/services/residential-interior-design",
-    linkLabel: "Residential interior design",
-    text: "Warm, modern homes shaped around your lifestyle — thoughtful layouts, curated finishes, and elevated details that make every day feel special.",
-    src: "/gallery/renders/living-room/living-room-render-01.jpg",
-    alt: "Warm, curated living room interior glowing with atmosphere",
-  },
-  {
-    title: "Commercial Spaces",
-    id: "commercial-spaces",
-    tag: "Workplaces",
-    href: "/services/commercial-interior-design",
-    linkLabel: "Commercial interior design",
-    text: "Brand-first offices and retail environments designed to impress clients and keep teams inspired, productive, and proud of where they work.",
-    src: "/services/s2-commercial.webp",
-    alt: "Glass-walled modern office corridor — commercial interior design",
-  },
   {
     title: "Design Consultation",
     // These two have no page of their own and should not get a thin one. They
@@ -89,14 +66,14 @@ export default function Services() {
           <div>
             <span className="eyebrow">Our Services</span>
             <h2 className="display display-fluid mt-6 text-ink">
-              Designed for living.
+              Homes to live in.
               <br />
-              <span className="accent text-sage-600">Decorated for life.</span>
+              <span className="accent text-sage-600">Spaces that do business.</span>
             </h2>
           </div>
           <p className="max-w-xs text-[0.94rem] leading-[1.8] text-ink-muted md:pb-2">
-            Every service is delivered with the same promise — homely
-            atmosphere, home-like care, and an uncompromising eye for detail.{" "}
+            Homes, offices, shops and showrooms, all held to the same promise:
+            real care and an uncompromising eye for detail.{" "}
             <SectionLink
               href="/#which-service"
               className="font-semibold text-sage-700 underline underline-offset-2 transition-colors hover:text-sage-900"
@@ -105,6 +82,21 @@ export default function Services() {
             </SectionLink>
           </p>
         </div>
+      </div>
+
+      <div className="mt-14">
+        <ForHomes />
+        <ForBusiness />
+      </div>
+
+      <div className="shell relative pt-20">
+        <h3 className="display max-w-2xl text-[2.2rem] text-ink sm:text-5xl">
+          Design only,{" "}
+          <span className="accent text-sage-600">or design and build.</span>
+        </h3>
+        <p className="mt-5 max-w-prose2 text-[1rem] leading-[1.85] text-ink-soft">
+          Homes and businesses can start either way.
+        </p>
       </div>
 
       {/* ---------- Full-bleed photo rows, alternating sides ----------

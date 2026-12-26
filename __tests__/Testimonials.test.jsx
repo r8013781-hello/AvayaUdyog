@@ -6,12 +6,13 @@ import Testimonials from "../components/Testimonials";
 vi.mock("../lib/api", () => ({
   api: {
     getPublicReviews: vi.fn(),
+    getReviewSummary: vi.fn(),
   },
 }));
 
 import { api } from "../lib/api";
+import { GOOGLE_PROFILE_URL, GOOGLE_REVIEW_URL } from "../lib/googleProfile";
 
-const GOOGLE_REVIEW_URL = "https://g.page/r/CcWI3rhXDzjpEAE/review";
 
 const APPROVED_REVIEW = {
   id: 1,
@@ -31,6 +32,7 @@ describe("Testimonials Google review CTA", () => {
   beforeEach(() => {
     window.gtag = vi.fn();
     api.getPublicReviews.mockReset();
+    api.getReviewSummary.mockReset().mockResolvedValue(null);
   });
 
   it("uses the official outbound URL and records only CTA context", async () => {
@@ -77,24 +79,52 @@ describe("Testimonials Google review CTA", () => {
     expect(await findCta()).toBeInTheDocument();
   });
 
-  it("reframes the heading as an invitation when nothing is approved", async () => {
+  it("links the Google rating to the listing, even with no approved reviews", async () => {
     api.getPublicReviews.mockResolvedValue([]);
     render(<Testimonials />);
 
-    await findCta();
-    // A "trusted by the people who live in our work" headline with no cards
-    // beneath it reads as a broken section, not a testimonial section.
-    expect(screen.getByRole("heading", { name: /could be yours/i })).toBeInTheDocument();
-    expect(screen.queryByText(/who live in our work/i)).toBeNull();
+    const link = await screen.findByRole("link", { name: /5\.0.*14 reviews on Google/ });
+    expect(link).toHaveAttribute("href", GOOGLE_PROFILE_URL);
   });
 
-  it("keeps the testimonial headline once reviews exist", async () => {
-    api.getPublicReviews.mockResolvedValue([APPROVED_REVIEW]);
+  it("replaces the dated rating with the live one once Google has synced", async () => {
+    api.getPublicReviews.mockResolvedValue([]);
+    api.getReviewSummary.mockResolvedValue({ rating: 4.9, count: 21 });
     render(<Testimonials />);
 
-    await findCta();
-    expect(screen.getByText(/who live in our work/i)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /could be yours/i })).toBeNull();
+    expect(await screen.findByRole("link", { name: /4\.9.*21 reviews on Google/ })).toBeInTheDocument();
+    expect(screen.queryByText(/As of/)).toBeNull();
+  });
+
+  it("labels only real Google reviews as Google reviews", async () => {
+    api.getPublicReviews.mockResolvedValue([
+      APPROVED_REVIEW,
+      { id: 2, source: "google", authorName: "B", text: "From Google.", rating: 4 },
+    ]);
+    render(<Testimonials />);
+
+    await screen.findByText("From Google.");
+    expect(screen.getAllByText("Google review")).toHaveLength(1);
+    expect(screen.getByText("Client testimonial")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "4 out of 5 stars" })).toBeInTheDocument();
+  });
+
+  it("shows no card for a rating left without a comment", async () => {
+    api.getPublicReviews.mockResolvedValue([
+      { id: 3, source: "google", authorName: "C", text: null, rating: 5 },
+    ]);
+    render(<Testimonials />);
+
+    await waitFor(() => expect(document.querySelector(".animate-pulse, [class*=animate-pulse]")).toBeNull());
+    expect(document.querySelector("figure")).toBeNull();
+  });
+
+  it("opens a long review in full on request", async () => {
+    api.getPublicReviews.mockResolvedValue([{ ...APPROVED_REVIEW, text: "Lovely work. ".repeat(40) }]);
+    render(<Testimonials />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Read more" }));
+    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("renders no placeholder testimonial when nothing is approved", async () => {

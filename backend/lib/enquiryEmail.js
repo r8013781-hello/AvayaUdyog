@@ -8,26 +8,30 @@
  * is the second copy — and routes/leads.js also uses it as the fallback when
  * the database write fails.
  *
- * Off until all three are set (see .env.example):
- *   SENDGRID_API_KEY     SendGrid key with "Mail Send" permission
- *   ENQUIRY_EMAIL_FROM   a sender address verified in SendGrid
+ * Sent through Resend's HTTPS API: Render's free tier blocks SMTP ports, and
+ * Resend has a permanent free plan. No SDK needed for one POST.
+ *
+ * Off until RESEND_API_KEY is set. The other two have working defaults:
  *   ENQUIRY_EMAIL_TO     who receives enquiries; comma-separate several
+ *   ENQUIRY_EMAIL_FROM   the sender. Resend's shared address only delivers to
+ *                        the Resend account's own email, so to use any other
+ *                        recipient, verify avayaudyog.com in Resend first and
+ *                        set this to an address on that domain.
  */
 
+const RESEND_URL = "https://api.resend.com/emails";
 const SEND_TIMEOUT_MS = 8000;
+const DEFAULT_TO = "info.avayaudyog@gmail.com"; // the address published on the site
+const DEFAULT_FROM = "Avaya Udyog Website <onboarding@resend.dev>";
 
 function recipients() {
-  return (process.env.ENQUIRY_EMAIL_TO || "")
+  return (process.env.ENQUIRY_EMAIL_TO || DEFAULT_TO)
     .split(",")
     .map((address) => address.trim())
     .filter(Boolean);
 }
 
-function isConfigured() {
-  return Boolean(
-    process.env.SENDGRID_API_KEY && process.env.ENQUIRY_EMAIL_FROM && recipients().length,
-  );
-}
+const isConfigured = () => Boolean(process.env.RESEND_API_KEY);
 
 /** Visitor text is folded to one line wherever it goes into a header. */
 const oneLine = (value) => String(value).replace(/\s+/g, " ").trim();
@@ -51,8 +55,8 @@ function buildMessage(enquiry, { savedToCrm }) {
 
   return {
     to: recipients(),
-    from: process.env.ENQUIRY_EMAIL_FROM,
-    ...(enquiry.email ? { replyTo: enquiry.email } : {}),
+    from: process.env.ENQUIRY_EMAIL_FROM || DEFAULT_FROM,
+    ...(enquiry.email ? { reply_to: enquiry.email } : {}),
     subject: `${savedToCrm ? "" : "[NOT IN CRM] "}New website enquiry: ${oneLine(enquiry.name)}`,
     // Plain text only. Everything here was typed by a stranger; without an
     // HTML part there is nothing for them to inject markup into.
@@ -67,17 +71,24 @@ function buildMessage(enquiry, { savedToCrm }) {
 async function sendEnquiryEmail(enquiry, { savedToCrm }) {
   if (!isConfigured()) return false;
   try {
-    // Required here so the server does not load it when email is switched off.
-    const sgMail = require("@sendgrid/mail");
-    sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-    sgMail.setTimeout(SEND_TIMEOUT_MS);
-    await sgMail.send(buildMessage(enquiry, { savedToCrm }));
+    const response = await fetch(RESEND_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(buildMessage(enquiry, { savedToCrm })),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      const { message } = await response.json().catch(() => ({}));
+      throw new Error(`Resend answered ${response.status}: ${message || "no reason given"}`);
+    }
     return true;
   } catch (err) {
-    // Status and message only — the full error object carries the enquiry.
-    console.error("Enquiry email failed:", err.code || "", err.message);
+    console.error("Enquiry email failed:", err.message);
     return false;
   }
 }
 
-module.exports = { sendEnquiryEmail, isConfigured, buildMessage };
+module.exports = { sendEnquiryEmail };

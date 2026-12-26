@@ -10,19 +10,22 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import BriefChecklist from "../../../../components/BriefChecklist";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
+import GoogleRatingLink from "../../../../components/GoogleRatingLink";
 import PageCTAButton from "../../../../components/PageCTAButton";
 import StatStrip from "../../../../components/StatStrip";
-import { serviceSchema, webPageSchema } from "../../../../lib/schema";
+import { faqSchema, serviceSchema, webPageSchema } from "../../../../lib/schema";
 import { imageSize } from "../../../../lib/imageDimensions";
 import SectionLink from "../../../../components/SectionLink";
 import { responsive } from "../../../../lib/responsiveImage";
+import { COMMERCIAL_PROJECT } from "../../../../lib/projectTypes";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Commercial Interior Designer in Kolkata | Avaya Udyog";
+const TITLE = "Office & Shop Interior Designers in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Commercial interior designer in Kolkata for offices and retail showrooms. 35+ years of experience, from brief and fit-out planning to handover.";
-const OG_IMAGE = `${SITE_URL}/services/s2-commercial.webp`;
+  "Office, shop and showroom interior designers in Kolkata with 35+ years of experience. Planning, design and turnkey fit-out for your business.";
+const OG_IMAGE = `${SITE_URL}/commercial/office-workspace.webp`;
 const PAGE_URL = `${SITE_URL}/services/commercial-interior-design`;
 
 export const metadata = {
@@ -46,33 +49,118 @@ export const metadata = {
 };
 
 const service = serviceSchema({
-  name: "Commercial Interior Design",
+  name: "Office, Shop and Showroom Interior Design",
   description:
     "Brand-first offices and retail environments designed to impress clients and keep teams inspired and productive.",
   url: PAGE_URL,
 });
 
-// Scoped to the two commercial types the published "Commercial Spaces"
-// service copy actually claims — "brand-first offices and retail
-// environments" (components/Services.jsx, lib/schema.js). Hospitality was
-// dropped: its only basis was a stock gallery photo captioned "boutique
-// hotel lounge", which is not evidence the studio takes hospitality work.
-// The images are design-direction references, not project photography.
-const SPACES = [
+// Only the two commercial types the studio's published service copy claims
+// (components/Services.jsx, lib/schema.js). Hotels, restaurants and cafes stay
+// off this page until the owner confirms real projects of that kind.
+const OFFICE_POINTS = [
   {
-    title: "Offices",
-    text: "Workspaces with natural light and a premium build finish, designed to keep teams productive and proud of where they work.",
-    src: "/gallery/g6-1497366754035.webp",
-    alt: "Office corridor lined with black-framed glass partitions and pendant lights",
+    title: "Room for how you work",
+    text: "Desks, meeting rooms and quiet corners in proportion to how the team spends its day, with space to grow.",
   },
   {
-    title: "Retail Showrooms",
-    text: "Product display and store layout built around a strong, consistent brand presence.",
-    src: "/gallery/g7-1524758631624.webp",
-    alt: "Bright commercial lounge with grey and green armchairs, a modular sofa and an arched floor lamp",
+    title: "A reception that speaks for you",
+    text: "The first minute a client spends in your office, planned as carefully as the boardroom.",
+  },
+  {
+    title: "Light, sound and air",
+    text: "Lighting, acoustics and cooling settled with the ceiling plan, because they decide whether people can concentrate.",
+  },
+  {
+    title: "Power and data where people sit",
+    text: "Sockets, cabling and screens placed from the furniture plan, so nothing trails across a floor.",
   },
 ];
 
+const SHOWROOM_POINTS = [
+  {
+    title: "The view from the door",
+    text: "What a customer sees first, and the path they naturally take from there.",
+  },
+  {
+    title: "Display made for the product",
+    text: "Fixtures and joinery sized to what you sell, and easy to rearrange when the range changes.",
+  },
+  {
+    title: "Light on the product",
+    text: "Accent lighting that shows colour and finish honestly, balanced against the room around it.",
+  },
+  {
+    title: "Billing and storage out of the way",
+    text: "Close enough for your staff to work quickly, and quiet enough that customers never notice.",
+  },
+];
+
+// How the plan changes with the product. General retail practice, written as
+// planning advice; none of it says the studio has completed a shop of this kind.
+const SHOP_TYPES = [
+  {
+    title: "Clothing and sarees",
+    text: "Trial rooms people want to use, mirrors where decisions happen, and light that shows the true colour of the fabric.",
+  },
+  {
+    title: "Jewellery",
+    text: "Seated counters, focused case lighting, clear sight lines for staff, and secure storage planned in from the start.",
+  },
+  {
+    title: "Mobiles and electronics",
+    text: "Demo counters with power at every point, lockable display, and a service desk that does not block the sales floor.",
+  },
+  {
+    title: "Footwear and accessories",
+    text: "Enough seating to try things on, and stock close by so staff are not away from the customer for long.",
+  },
+  {
+    title: "Opticals and pharmacies",
+    text: "Dense, well-labelled shelving, a clear queue, and a quieter corner for a test or a conversation.",
+  },
+  {
+    title: "Furniture and home",
+    text: "Room settings instead of rows, with wide paths and lighting close to what customers have at home.",
+  },
+];
+
+const BRIEF_ITEMS = [
+  "The type of business and what you sell or do there",
+  "The city, and the area in square feet",
+  "A floor plan if you have one, or a few phone photos",
+  "The date you want to open, and when you get the keys",
+  "Whether you need to keep trading while the work is done",
+];
+
+// Stock photographs, so the page labels them as design inspiration. Replace
+// them with the studio's own projects as soon as there are photos to use.
+const OFFICE_IMAGE = "/commercial/office-boardroom.webp";
+const SHOP_IMAGE = "/commercial/shop-wooden-cabinets.webp";
+const SHOWROOM_IMAGE = "/commercial/showroom-furniture.webp";
+
+const FAQS = [
+  {
+    q: "Can our office stay open while the work is done?",
+    a: "Often, yes. The work can move through the space zone by zone, or be done out of hours where the building allows it. Both take longer than an empty site, so we settle this with you before the programme is drawn up.",
+  },
+  {
+    q: "Do you handle the full fit-out, or only the design?",
+    a: "Both. We offer design consultation on its own, and turnkey execution where one studio manages the design, the site work and the finishing.",
+  },
+  {
+    q: "My business is not an office or a shop. Can I still enquire?",
+    a: "Yes. Tell us what you are planning, whether that is a clinic, a salon, a cafe or something else, and we will tell you straight away whether we are the right studio for it.",
+  },
+  {
+    q: "Do you work outside Kolkata?",
+    a: "Yes. Our studio is in Kolkata and we take on projects across India. Tell us the city when you enquire and we will talk through how site visits and supervision would work.",
+  },
+  {
+    q: "What does an office or shop interior cost?",
+    a: "It depends on the area, the condition of the space, the building services and the finish you want. We prefer to understand the project before giving a figure, and we discuss cost openly during the consultation.",
+  },
+];
 
 /**
  * The four constraints that separate a workplace fit-out from a home.
@@ -209,6 +297,25 @@ const webPage = webPageSchema({
   about: `${PAGE_URL}#service`,
 });
 
+const faq = faqSchema(FAQS);
+
+function PointList({ points, dark = false }) {
+  return (
+    <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      {points.map(({ title, text }) => (
+        <li key={title} className={`border-t pt-5 ${dark ? "border-white/15" : "border-line-strong"}`}>
+          <h4 className={`font-display text-[1.02rem] font-semibold ${dark ? "text-white" : "text-ink"}`}>
+            {title}
+          </h4>
+          <p className={`mt-2 text-[0.9rem] leading-[1.8] ${dark ? "text-white/75" : "text-ink-muted"}`}>
+            {text}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function CommercialInteriorDesignerKolkataPage() {
   return (
     <div className="bg-canvas">
@@ -222,6 +329,11 @@ export default function CommercialInteriorDesignerKolkataPage() {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(service) }}
       />
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faq) }}
+      />
 
       {/* ---------- Intro ---------- */}
       {/* Same full-bleed "photo behind a scrim" treatment as the residential
@@ -231,9 +343,9 @@ export default function CommercialInteriorDesignerKolkataPage() {
       <section className="section relative overflow-hidden !pt-0">
         <div className="absolute inset-0" aria-hidden="true">
           <img
-            src="/services/s2-commercial.webp"
-            {...responsive("/services/s2-commercial.webp")}
-            {...imageSize("/services/s2-commercial.webp")}
+            src="/commercial/office-workspace.webp"
+            {...responsive("/commercial/office-workspace.webp")}
+            {...imageSize("/commercial/office-workspace.webp")}
             alt=""
             loading="eager"
             decoding="async"
@@ -249,7 +361,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
             items={[
               { name: "Home", path: "/" },
               {
-                name: "Commercial Interior Design",
+                name: "Offices, Shops & Showrooms",
                 path: "/services/commercial-interior-design",
               },
             ]}
@@ -257,22 +369,22 @@ export default function CommercialInteriorDesignerKolkataPage() {
 
           <div className="mt-10 max-w-2xl">
             <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">
-              Offices &amp; Retail
+              Commercial Interiors
             </span>
             <h1 className="display mt-6 text-[2.6rem] text-white sm:text-5xl">
-              Commercial interior design in Kolkata,{" "}
-              <span className="accent text-gold-light">built for the brand behind it.</span>
+              Office, shop and showroom interiors in Kolkata,{" "}
+              <span className="accent text-gold-light">built around your business.</span>
             </h1>
             <p className="mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80">
-              Avaya Udyog designs brand-first offices and retail
-              environments across Kolkata — spaces built to impress clients
-              and keep teams inspired, productive, and proud of where they
-              work.
+              A good workplace helps people do their best work. A good shop
+              helps customers choose. Avaya Udyog designs and fits out both,
+              with one studio responsible from the first plan to handover. We
+              are based in Kolkata and work across India.
             </p>
 
             <div className="mt-9">
-              <PageCTAButton triggerSource="commercial_page_cta">
-                Discuss Your Commercial Project
+              <PageCTAButton triggerSource="commercial_page_cta" projectType={COMMERCIAL_PROJECT}>
+                Discuss Your Project
               </PageCTAButton>
             </div>
 
@@ -283,6 +395,9 @@ export default function CommercialInteriorDesignerKolkataPage() {
                 elsewhere (the residential page's "What we design" flow). */}
             <div className="mt-10 inline-block rounded-[1.5rem] bg-white/95 p-6 shadow-lift backdrop-blur-sm">
               <StatStrip className="!border-none !py-0" />
+              <div className="mt-6 border-t border-line pt-4 text-center">
+                <GoogleRatingLink sourceSection="commercial_page" className="justify-center" />
+              </div>
             </div>
           </div>
         </div>
@@ -291,37 +406,100 @@ export default function CommercialInteriorDesignerKolkataPage() {
       {/* ---------- What we design ---------- */}
       <section className="section bg-sage-50/50 !py-20">
         <div className="shell relative">
-          <div className="text-center">
-            <span className="eyebrow-center">What We Design</span>
+          <div className="max-w-2xl">
+            <span className="eyebrow">What We Design</span>
             <h2 className="display mt-6 text-[2.2rem] text-ink sm:text-4xl">
-              Office and retail interiors people{" "}
-              <span className="accent text-sage-600">work and gather in.</span>
+              Offices, shops, showrooms.{" "}
+              <span className="accent text-sage-600">Three different jobs.</span>
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {SPACES.map((space) => (
-              <div key={space.title} className="card card-hover overflow-hidden">
+          <div id="offices" className="mt-12 grid scroll-mt-28 items-start gap-8 lg:grid-cols-12 lg:gap-14">
+            <div className="overflow-hidden rounded-[1.5rem] shadow-lift lg:col-span-5">
+              <img
+                src={OFFICE_IMAGE}
+                {...responsive(OFFICE_IMAGE, "(min-width: 1024px) 40vw, 100vw")}
+                {...imageSize(OFFICE_IMAGE)}
+                alt="Boardroom with a long timber table, tan leather chairs and a marble feature wall"
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] h-auto w-full object-cover lg:aspect-[4/5]"
+              />
+            </div>
+            <div className="lg:col-span-7">
+              <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-ink sm:text-[1.9rem]">
+                Office interiors
+              </h3>
+              <p className="mt-4 max-w-xl text-[1rem] leading-[1.85] text-ink-soft">
+                Planned from the way your team works, then finished to the
+                standard your clients expect.
+              </p>
+              <PointList points={OFFICE_POINTS} />
+            </div>
+          </div>
+
+          <div id="shops" className="mt-20 scroll-mt-28">
+            <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+              <div className="lg:col-span-5">
+                <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-ink sm:text-[1.9rem]">
+                  Shop interiors
+                </h3>
+                <p className="mt-4 text-[1rem] leading-[1.85] text-ink-soft">
+                  What you sell decides the plan. The same floor area needs a
+                  different layout, different light and different storage from
+                  one trade to the next.
+                </p>
+              </div>
+              <div className="order-first overflow-hidden rounded-[1.5rem] shadow-lift lg:order-none lg:col-span-7">
                 <img
-                  src={space.src}
-                  {...responsive(space.src, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")}
-                  {...imageSize(space.src)}
-                  alt={space.alt}
+                  src={SHOP_IMAGE}
+                  {...responsive(SHOP_IMAGE, "(min-width: 1024px) 55vw, 100vw")}
+                  {...imageSize(SHOP_IMAGE)}
+                  alt="Shop lined with carved wooden display cabinets around a central table"
                   loading="lazy"
                   decoding="async"
-                  className="h-56 w-full object-cover"
+                  className="aspect-[4/3] h-auto w-full object-cover lg:aspect-[16/9]"
                 />
-                <div className="p-6">
-                  <h3 className="font-display text-[1.2rem] font-semibold text-ink">
-                    {space.title}
-                  </h3>
-                  <p className="mt-2 text-[0.92rem] leading-[1.8] text-ink-muted">
-                    {space.text}
-                  </p>
-                </div>
               </div>
-            ))}
+            </div>
+            <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+              {SHOP_TYPES.map(({ title, text }) => (
+                <li key={title} className="border-t border-line-strong py-6">
+                  <h4 className="font-display text-[1.08rem] font-semibold text-ink">{title}</h4>
+                  <p className="mt-2 text-[0.92rem] leading-[1.8] text-ink-muted">{text}</p>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <div
+            id="showrooms"
+            className="mt-14 grid scroll-mt-28 overflow-hidden rounded-[1.75rem] bg-sage-950 shadow-lift lg:grid-cols-12"
+          >
+            <img
+              src={SHOWROOM_IMAGE}
+              {...responsive(SHOWROOM_IMAGE, "(min-width: 1024px) 40vw, 100vw")}
+              {...imageSize(SHOWROOM_IMAGE)}
+              alt="Furniture showroom with a lit bedroom setting and tall wardrobes"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] h-auto w-full object-cover lg:col-span-5 lg:aspect-auto lg:h-full"
+            />
+            <div className="p-7 sm:p-10 lg:col-span-7 lg:p-14">
+              <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-white sm:text-[1.9rem]">
+                Showroom interiors
+              </h3>
+              <p className="mt-4 max-w-xl text-[1rem] leading-[1.85] text-white/80">
+                A showroom should make your product the best-looking thing in the
+                room. Everything else supports it.
+              </p>
+              <PointList points={SHOWROOM_POINTS} dark />
+            </div>
+          </div>
+
+          <p className="mt-6 text-[0.85rem] text-ink-muted">
+            Photographs on this page are design inspiration.
+          </p>
         </div>
       </section>
 
@@ -466,6 +644,42 @@ export default function CommercialInteriorDesignerKolkataPage() {
         </div>
       </section>
 
+      <BriefChecklist
+        items={BRIEF_ITEMS}
+        triggerSource="commercial_brief_cta"
+        projectType={COMMERCIAL_PROJECT}
+      />
+
+      {/* ---------- Questions ---------- */}
+      <section className="section !pb-0 !pt-20">
+        <div className="shell relative grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <span className="eyebrow">Questions</span>
+            <h2 className="display mt-6 text-[2.1rem] text-ink sm:text-[2.4rem]">
+              Before you <span className="accent text-sage-600">brief us.</span>
+            </h2>
+          </div>
+          <div className="divide-y divide-line border-y border-line">
+            {FAQS.map(({ q, a }) => (
+              <details key={q} className="group">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 [&::-webkit-details-marker]:hidden">
+                  <h3 className="font-display text-[1.1rem] font-semibold leading-snug text-ink group-hover:text-sage-700">
+                    {q}
+                  </h3>
+                  <span
+                    className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-line-strong text-sage-600 transition-transform duration-300 group-open:rotate-45"
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="max-w-2xl pb-7 pr-12 text-[0.94rem] leading-[1.85] text-ink-muted">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ---------- Cross-links ---------- */}
       <section className="section !py-20">
         <div className="shell relative grid gap-6 sm:grid-cols-2">
@@ -497,15 +711,15 @@ export default function CommercialInteriorDesignerKolkataPage() {
         <div className="shell relative">
           <div className="relative overflow-hidden rounded-[2rem] bg-sage-900 px-8 py-12 text-center shadow-lift md:px-10">
             <h2 className="display text-[2rem] text-white sm:text-[2.4rem]">
-              Have a workspace in mind?
+              Planning an office, shop or showroom?
             </h2>
             <p className="mx-auto mt-3 max-w-md text-[0.94rem] leading-[1.8] text-sage-100/75">
               Share your project with us and receive a personalised
               consultation from our design team.
             </p>
             <div className="mt-8 flex flex-col items-center gap-6">
-              <PageCTAButton triggerSource="commercial_page_cta" className="bg-white text-sage-900 hover:bg-gold-soft">
-                Discuss Your Commercial Project
+              <PageCTAButton triggerSource="commercial_page_cta" projectType={COMMERCIAL_PROJECT} className="bg-white text-sage-900 hover:bg-gold-soft">
+                Discuss Your Project
               </PageCTAButton>
               <div className="flex flex-wrap items-center justify-center gap-5 text-[0.9rem] font-medium text-sage-200/90">
                 <SectionLink href="/#how-we-work" className="transition-colors hover:text-white">

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import BriefChecklist from "../../../../components/BriefChecklist";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
+import GoogleRatingLink from "../../../../components/GoogleRatingLink";
 import PageCTAButton from "../../../../components/PageCTAButton";
 import StatStrip from "../../../../components/StatStrip";
 import { serviceSchema, webPageSchema, faqSchema } from "../../../../lib/schema";
 import { imageSize } from "../../../../lib/imageDimensions";
 import SectionLink from "../../../../components/SectionLink";
 import { responsive } from "../../../../lib/responsiveImage";
+import { RESIDENTIAL_PROJECT } from "../../../../lib/projectTypes";
 
 const SITE_URL = "https://avayaudyog.com";
 const TITLE = "Residential Interior Designer in Kolkata | Avaya Udyog";
@@ -44,7 +47,7 @@ const service = serviceSchema({
 
 // Room types describe the studio's residential *capability*, which the
 // published "Residential Interiors" service copy supports. The images are
-// design-direction references, not completed-project photography — all four
+// design-direction references, not completed-project photography — all of them
 // are 3D renders, so alt text says so and describes what is actually pictured
 // rather than attributing the room to a delivered project.
 const ROOMS = [
@@ -72,6 +75,54 @@ const ROOMS = [
     src: "/gallery/renders/dining-room/dining-room-render-01.jpg",
     alt: "3D design of a six-seater dining room with ring pendant lights and a mirrored lattice wall",
   },
+  {
+    title: "Pooja Rooms",
+    text: "A calm, well-lit place for prayer, with storage for everything that belongs beside it.",
+    src: "/gallery/renders/pooja-unit/pooja-unit-render-01.jpg",
+    alt: "3D design of a white pooja unit with a backlit carved panel and built-in storage",
+  },
+  {
+    title: "Study Corners",
+    text: "A desk, shelves and good light worked into a room you already have.",
+    src: "/gallery/renders/foyer/foyer-render-02.jpg",
+    alt: "3D design of a compact wall-mounted study desk with lit shelves and storage above",
+  },
+];
+
+/** Four different home projects, each with its own page or section. */
+const HOME_ROUTES = [
+  {
+    title: "A new or empty flat",
+    text: "Every decision is still open, so the whole home can be planned as one. Start on this page.",
+    href: "/services/residential-interior-design#process",
+    label: "See how it runs",
+  },
+  {
+    title: "A home you want made for you",
+    text: "Furniture, materials and rooms designed together, with more made to order.",
+    href: "/services/luxury-home-interiors",
+    label: "Luxury homes",
+  },
+  {
+    title: "A home you already live in",
+    text: "The order of work matters as much as the design, because you are living beside it.",
+    href: "/services/home-renovation",
+    label: "Home renovation",
+  },
+  {
+    title: "Only the kitchen",
+    text: "A complete project on its own, and worth doing properly even if the rest waits.",
+    href: "/services/modular-kitchen",
+    label: "Modular kitchens",
+  },
+];
+
+const BRIEF_ITEMS = [
+  "The city, and whether it is a flat or a house",
+  "The number of rooms and the area in square feet",
+  "A floor plan if you have one, or a few phone photos",
+  "Who lives there, and what bothers you about the space today",
+  "When you get the keys, or when you would like to move in",
 ];
 
 // The four phases of the studio's own published offer catalog
@@ -216,16 +267,14 @@ export default function ResidentialInteriorDesignerKolkataPage() {
               <span className="accent text-gold-light">shaped around how you live.</span>
             </h1>
             <p className="mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80">
-              Avaya Udyog designs warm, modern homes across Kolkata — thoughtful
-              layouts, curated finishes, and elevated details that make every
-              day feel special. Every residential project is guided by the
-              same three principles that shape our studio&apos;s work
-              overall: timeless aesthetics, a personalised approach, and
-              uncompromising quality.
+              A good home fits the people in it: where they gather, how they
+              cook, what they want out of sight. Avaya Udyog designs and builds
+              around that, with one studio responsible from the first plan to
+              the final styling. We are based in Kolkata and work across India.
             </p>
 
             <div className="mt-9">
-              <PageCTAButton triggerSource="residential_page_cta">
+              <PageCTAButton triggerSource="residential_page_cta" projectType={RESIDENTIAL_PROJECT}>
                 Book a Consultation
               </PageCTAButton>
             </div>
@@ -237,6 +286,9 @@ export default function ResidentialInteriorDesignerKolkataPage() {
                 elsewhere (the commercial page). */}
             <div className="mt-10 inline-block rounded-[1.5rem] bg-white/95 p-6 shadow-lift backdrop-blur-sm">
               <StatStrip className="!border-none !py-0" />
+              <div className="mt-6 border-t border-line pt-4 text-center">
+                <GoogleRatingLink sourceSection="residential_page" className="justify-center" />
+              </div>
             </div>
           </div>
         </div>
@@ -252,7 +304,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {ROOMS.map((room) => (
               <div key={room.title} className="card card-hover overflow-hidden">
                 <img
@@ -262,7 +314,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
                   alt={room.alt}
                   loading="lazy"
                   decoding="async"
-                  className="h-56 w-full object-cover"
+                  className="aspect-[4/3] h-auto w-full object-cover"
                 />
                 <div className="p-6">
                   <h3 className="font-display text-[1.2rem] font-semibold text-ink">
@@ -284,6 +336,31 @@ export default function ResidentialInteriorDesignerKolkataPage() {
               </div>
             ))}
           </div>
+          <p className="mt-6 text-[0.85rem] text-ink-muted">Pictures are 3D designs by our studio.</p>
+        </div>
+      </section>
+
+      {/* ---------- Which home project ---------- */}
+      <section className="section !pb-0 !pt-20">
+        <div className="shell relative">
+          <h2 className="display max-w-2xl text-[2.1rem] text-ink sm:text-4xl">
+            Which one <span className="accent text-sage-600">sounds like yours?</span>
+          </h2>
+          <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
+            {HOME_ROUTES.map(({ title, text, href, label }) => (
+              <li key={title} className="border-t border-line-strong py-7">
+                <h3 className="font-display text-[1.25rem] font-semibold text-ink">{title}</h3>
+                <p className="mt-2 max-w-md text-[0.95rem] leading-[1.8] text-ink-muted">{text}</p>
+                <SectionLink
+                  href={href}
+                  className="mt-4 inline-flex items-center gap-1.5 text-[0.95rem] font-semibold text-sage-700 underline decoration-gold underline-offset-4 hover:text-sage-900"
+                >
+                  {label}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </SectionLink>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -329,7 +406,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
       </section>
 
       {/* ---------- Process ---------- */}
-      <section className="section bg-sage-50/50 !py-20">
+      <section id="process" className="section scroll-mt-16 bg-sage-50/50 !py-20 md:scroll-mt-20">
         <div className="shell relative">
           <div className="text-center">
             <span className="eyebrow-center">How a Residential Project Runs</span>
@@ -355,6 +432,12 @@ export default function ResidentialInteriorDesignerKolkataPage() {
           </div>
         </div>
       </section>
+
+      <BriefChecklist
+        items={BRIEF_ITEMS}
+        triggerSource="residential_brief_cta"
+        projectType={RESIDENTIAL_PROJECT}
+      />
 
       {/* ---------- FAQ ---------- */}
       <section className="section !py-20">
@@ -430,7 +513,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
             className="card card-hover group flex items-center justify-between gap-4 p-6"
           >
             <span className="font-display text-[1.05rem] font-semibold text-ink">
-              Need an office or retail space designed?
+              Need an office, shop or showroom designed?
             </span>
             <ArrowUpRight
               size={16}
@@ -452,7 +535,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
               consultation from our design team.
             </p>
             <div className="mt-8 flex flex-col items-center gap-6">
-              <PageCTAButton triggerSource="residential_page_cta" className="bg-white text-sage-900 hover:bg-gold-soft">
+              <PageCTAButton triggerSource="residential_page_cta" projectType={RESIDENTIAL_PROJECT} className="bg-white text-sage-900 hover:bg-gold-soft">
                 Book a Consultation
               </PageCTAButton>
               <div className="flex flex-wrap items-center justify-center gap-5 text-[0.9rem] font-medium text-sage-200/90">

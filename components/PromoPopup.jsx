@@ -3,6 +3,7 @@
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { Sparkles, X, User, Phone, Layers, ArrowRight, Check, AlertTriangle } from "lucide-react";
 import { createEnquirySubmitter } from "../lib/enquirySubmission";
+import { PROJECT_TYPES } from "../lib/projectTypes";
 import { api, onSlowRequest, warmUpApi } from "../lib/api";
 import { trackEvent, trackConsultationSubmit, trackConsultationError } from "../lib/tracking";
 import { promoSlideFor } from "../lib/promoQuotes";
@@ -34,7 +35,6 @@ const MAX_APPEARANCES = 1;
 const KEY_CONVERTED = "avaya_promo_converted";
 const KEY_APPEARANCES = "avaya_promo_appearances";
 
-const PROJECT_TYPES = ["Residential", "Renovation", "Modular Kitchen", "Commercial / Office", "Not sure yet"];
 
 /** One submitter for the module — the dedupe / in-flight guards must outlive remounts. */
 const submitter = createEnquirySubmitter({ submit: (formData) => api.submitEnquiry(formData) });
@@ -360,11 +360,9 @@ export default function PromoPopup() {
                     className="w-full appearance-none rounded-xl border border-white/25 bg-white/10 py-3 pl-11 pr-4 text-sm text-white outline-none transition focus:border-gold-light/60 focus:bg-white/15 focus:ring-2 focus:ring-gold-light/25 [&>option]:text-ink"
                   >
                     <option value="">Project type (optional)</option>
-                    {PROJECT_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
+                    {PROJECT_TYPES.map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
                   </select>
                 </div>
 

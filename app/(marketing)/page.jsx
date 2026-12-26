@@ -40,7 +40,7 @@ export default function HomePage() {
       <Marquee />
       <About />
       <Services />
-      {/* The work itself, straight after what we do. It used to sit two-thirds
+      {/* The work itself, soon after what we do. It used to sit two-thirds
           of the way down, past where many visitors stop scrolling. */}
       <Gallery />
       {/* The rest of the range, plus routing by situation — merged here from

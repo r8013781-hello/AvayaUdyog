@@ -7,7 +7,8 @@
  */
 const ITEMS = [
   "Residential Interiors",
-  "Commercial Spaces",
+  "Office Interiors",
+  "Shop & Showroom Interiors",
   "Design Consultation",
   "Turnkey Execution",
   "Bespoke Furniture",

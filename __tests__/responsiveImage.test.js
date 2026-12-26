@@ -28,12 +28,13 @@ describe("responsive images", () => {
   it("is used by every <img> on the marketing pages", () => {
     const files = [
       ...readdirSync(join(ROOT, "components")).filter((f) => f.endsWith(".jsx")).map((f) => `components/${f}`),
-      ...["residential-interior-design", "commercial-interior-design", "modular-kitchen", "home-renovation"].map(
+      ...["residential-interior-design", "luxury-home-interiors", "commercial-interior-design", "modular-kitchen", "home-renovation"].map(
         (s) => `app/(marketing)/services/${s}/page.jsx`,
       ),
     ];
     files.forEach((file) => {
       (readFileSync(join(ROOT, file), "utf8").match(/<img[\s\S]*?\/>/g) || []).forEach((img) => {
+        if (img.includes("src={photoUrl}")) return; // a reviewer's photo, hosted by Google
         expect(img, `${file} has an <img> without responsive()`).toMatch(/responsive\(/);
       });
     });

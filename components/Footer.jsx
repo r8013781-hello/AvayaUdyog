@@ -15,16 +15,20 @@ import {
   MessageSquare,
   Building,
   Check,
+  Clock,
   AlertTriangle,
   Layers,
   Instagram,
 } from "lucide-react";
 import { createEnquirySubmitter } from "../lib/enquirySubmission";
+import { GOOGLE_PROFILE_URL, STUDIO } from "../lib/googleProfile";
+import { PROJECT_TYPES } from "../lib/projectTypes";
 import { api, onSlowRequest, warmUpApi } from "../lib/api";
 import {
   trackPhoneClick,
   trackEmailClick,
   trackWhatsAppClick,
+  trackDirectionsClick,
   trackInstagramClick,
   trackConsultationSubmit,
   trackConsultationError,
@@ -54,7 +58,6 @@ const REQUIRED_FIELDS = ["name", "phone", "message"];
 
 // See ContactPanel — the same optional, closed-list qualification field on
 // this form's second, independent instance.
-const PROJECT_TYPES = ["Residential", "Renovation", "Modular Kitchen", "Commercial / Office", "Not sure yet"];
 
 /**
  * Its own submitter, separate from the contact drawer's.
@@ -232,16 +235,40 @@ export default function Footer() {
                 />
               </a>
 
+              <a
+                href={GOOGLE_PROFILE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackDirectionsClick("footer")}
+                className="card card-hover group flex items-center gap-4 p-4"
+              >
+                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-sage-50 text-sage-600 transition-colors duration-500 group-hover:bg-sage-800 group-hover:text-white">
+                  <MapPin size={18} strokeWidth={1.6} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.7rem] font-bold uppercase tracking-label text-ink-muted">
+                    Get directions
+                  </span>
+                  <span className="mt-0.5 block text-[0.9rem] font-semibold leading-snug text-ink">
+                    {STUDIO.city}, {STUDIO.region}
+                  </span>
+                </span>
+                <ArrowUpRight
+                  size={16}
+                  className="flex-shrink-0 text-sage-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+
               <div className="card flex items-center gap-4 p-4">
                 <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-deep">
-                  <MapPin size={18} strokeWidth={1.6} />
+                  <Clock size={18} strokeWidth={1.6} />
                 </span>
                 <span>
                   <span className="block text-[0.7rem] font-bold uppercase tracking-label text-ink-muted">
-                    Location
+                    Open
                   </span>
                   <span className="mt-0.5 block text-[0.9rem] font-semibold text-ink">
-                    Kolkata, West Bengal
+                    {STUDIO.hoursText}
                   </span>
                 </span>
               </div>
@@ -389,8 +416,8 @@ export default function Footer() {
                       className={fieldClass("project_type")}
                     >
                       <option value="">Project type (optional)</option>
-                      {PROJECT_TYPES.map((type) => (
-                        <option key={type} value={type}>{type}</option>
+                      {PROJECT_TYPES.map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
                       ))}
                     </select>
                   </div>
@@ -506,7 +533,8 @@ const STUDIO_LINKS = [
 // hub instead of scrolling to a section that exists only on the homepage.
 const SERVICE_LINKS = [
   { label: "Residential Interiors", href: "/services/residential-interior-design" },
-  { label: "Commercial Spaces", href: "/services/commercial-interior-design" },
+  { label: "Luxury Homes", href: "/services/luxury-home-interiors" },
+  { label: "Offices, Shops & Showrooms", href: "/services/commercial-interior-design" },
   { label: "Modular Kitchens", href: "/services/modular-kitchen" },
   { label: "Renovation", href: "/services/home-renovation" },
   { label: "Design Consultation", href: "/#design-consultation" },

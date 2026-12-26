@@ -12,33 +12,25 @@ cf-cache-status: HIT
 x-content-type-options: nosniff  <- the ONLY security header currently set
 ```
 
-So the stack is **Render (origin) behind a Cloudflare proxy**. That settles two
-things that would otherwise be guesswork:
+So the site is a **Render static site**, and the Cloudflare in front of it is
+**Render's own CDN**. The domain's nameservers are GoDaddy's
+(`dig NS avayaudyog.com` → `domaincontrol.com`), so there is no Cloudflare
+account of ours in which to add rules. `public/_headers` is not read by Render
+either; it is the written record of the intended values.
 
-- **This is not Cloudflare Pages.** Cloudflare is proxying, not building, so
-  `public/_headers` will **not** be read by anything. It ships as the canonical
-  written record of the intended policy; it does nothing on its own.
-- **Both layers are available.** Either Render's Headers setting or a
-  Cloudflare Transform Rule will work. Cloudflare is the better choice here —
-  it applies at the edge to cached responses too (`cf-cache-status: HIT` above
-  shows responses are being served from Cloudflare's cache without reaching
-  Render at all, so an origin-only header would be missing on cache hits until
-  the cache turns over).
+**Set the headers in the Render dashboard**, as described below.
 
-**Recommendation: set them as Cloudflare Transform Rules.**
-
-Current state of the five headers in production: `X-Content-Type-Options` is
-present. `Strict-Transport-Security`, `X-Frame-Options`, `Referrer-Policy`,
-`Permissions-Policy` and any CSP are **all absent**.
+Set in the Render dashboard on 2026-12-26 and confirmed live: every row of the
+table under Option A except the CSP, which is still **absent**.
 
 ## Summary
 
 | Header | Status | Where it has to be applied |
 |---|---|---|
-| `Strict-Transport-Security` | Written, **not active** | Host |
-| `X-Frame-Options` | Written, **not active** | Host |
-| `Referrer-Policy` | Written, **not active** | Host |
-| `Permissions-Policy` | Written, **not active** | Host |
+| `Strict-Transport-Security` | **Live** since 2026-12-26 (Render dashboard) | — |
+| `X-Frame-Options` | **Live** since 2026-12-26 (Render dashboard) | — |
+| `Referrer-Policy` | **Live** since 2026-12-26 (Render dashboard) | — |
+| `Permissions-Policy` | **Live** since 2026-12-26 (Render dashboard) | — |
 | `X-Content-Type-Options` | **Already live** | — |
 | `Content-Security-Policy` | Written as **Report-Only**, **not active** | Host |
 
@@ -66,37 +58,15 @@ configuration to apply it — not code that pretends to.
 `public/_headers` — the Cloudflare Pages / Netlify header format. `next build`
 copies `public/` verbatim, so it lands at `out/_headers` on every build.
 
-**For this deployment it is inert** — the origin is Render, which does not read
-`_headers`, and Cloudflare is proxying rather than building. Keep it as the
+**For this deployment it is inert** — Render does not read `_headers`. Keep it as the
 single canonical source of the intended policy: copy the values out of it into
-Cloudflare (or Render) and keep the two in step. It would become live
+Render and keep the two in step. It would become live
 automatically if the site were ever moved to Cloudflare Pages or Netlify.
 
 Read the comments in that file before changing anything; they record why each
 CSP source is present.
 
-## Cloudflare Transform Rules — the recommended route
-
-Confirmed to be in the request path (see the topology section above).
-Cloudflare adds the headers at the edge without touching the origin, and
-crucially applies them to cached responses that never reach Render:
-**Rules → Transform Rules → Modify Response Header → Create rule**, matching
-`hostname eq "avayaudyog.com"`, with one *Set static* action per header above.
-
-Two cautions:
-
-- **Do not set the same header in both places.** Cloudflare *appends* by
-  default, and two `Strict-Transport-Security` values in one response is
-  undefined behaviour. Pick one layer and keep it there.
-- **HSTS has its own Cloudflare toggle** (SSL/TLS → Edge Certificates → HTTP
-  Strict Transport Security). Use either that or a Transform Rule, not both.
-
-## Alternative: Render (Static Site)
-
-Confirmed to be the origin. Render does not read `_headers`. Note that headers
-set here are attached by the origin, so they are absent from any response
-Cloudflare serves out of its own cache until that cache turns over — which is
-the main reason the Cloudflare route above is preferred. Two options.
+## Setting them on Render
 
 ### Option A — dashboard
 
@@ -105,12 +75,17 @@ Header**. One entry per row; `Path` is `/*` for all of them.
 
 | Path | Name | Value |
 |---|---|---|
-| `/*` | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
+| `/*` | `Strict-Transport-Security` | `max-age=31536000` |
 | `/*` | `X-Frame-Options` | `DENY` |
 | `/*` | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `/*` | `X-Content-Type-Options` | `nosniff` |
 | `/*` | `Permissions-Policy` | `accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), usb=(), xr-spatial-tracking=()` |
 | `/*` | `Content-Security-Policy-Report-Only` | *(the single-line value from `public/_headers`)* |
+| `/_next/static/*` | `Cache-Control` | `public, max-age=31536000, immutable` |
+| `/r/*` | `Cache-Control` | `public, max-age=604800` |
+
+The two `Cache-Control` rows are for speed. Without them Render sends
+`max-age=0`, so a returning visitor's browser re-checks every file.
 
 ### Option B — `render.yaml`
 
@@ -140,7 +115,7 @@ services:
     headers:
       - path: /*
         name: Strict-Transport-Security
-        value: max-age=63072000; includeSubDomains
+        value: max-age=31536000
       - path: /*
         name: X-Frame-Options
         value: DENY
@@ -194,6 +169,8 @@ Verified against the built `out/` directory:
   build emits `.woff2` under `/_next/static/media/`. There is no request to
   `fonts.googleapis.com` or `fonts.gstatic.com`, so `font-src 'self'` is
   correct and adding those hosts would be an unnecessary allowance.
+- **Reviewers' Google profile photos** load from `lh3.googleusercontent.com`,
+  which `img-src` allows. If one is refused the site shows an initial instead.
 - **GA4** loads from `www.googletagmanager.com` and posts to the
   `google-analytics.com` / `analytics.google.com` hosts. Both are allowed.
 - **WhatsApp** needs no CSP entry: `wa.me` is a link the visitor clicks, and
@@ -216,7 +193,6 @@ Re-check the policy whenever:
 ## What is explicitly NOT changed
 
 - No redirect, rewrite or routing rule.
-- No cache-control change.
 - No change to GA4, UTM/GCLID capture, the CRM API, or `/portal`.
 - `preload` is **not** on the HSTS header. Submitting to the preload list is
   effectively irreversible and needs a deliberate decision, not a default.
