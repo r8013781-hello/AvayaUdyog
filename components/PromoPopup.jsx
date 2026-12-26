@@ -4,7 +4,7 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { Sparkles, X, User, Phone, Layers, ArrowRight, Check, AlertTriangle } from "lucide-react";
 import { createEnquirySubmitter } from "../lib/enquirySubmission";
 import { PROJECT_TYPES } from "../lib/projectTypes";
-import { api, onSlowRequest, warmUpApi } from "../lib/api";
+import { api, warmUpApi } from "../lib/api";
 import { trackEvent, trackConsultationSubmit, trackConsultationError } from "../lib/tracking";
 import { promoSlideFor } from "../lib/promoQuotes";
 import { imageAtLeast } from "../lib/responsiveImage";
@@ -75,7 +75,6 @@ export default function PromoPopup() {
   const [form, setForm] = useState({ name: "", phone: "", project_type: "" });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [wakingServer, setWakingServer] = useState(false);
   const [sent, setSent] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -147,7 +146,6 @@ export default function PromoPopup() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => onSlowRequest(() => setWakingServer(true)), []);
 
   // Open: lock scroll, move focus in, wire Escape, restore focus on close.
   useEffect(() => {
@@ -201,7 +199,6 @@ export default function PromoPopup() {
     }
 
     setSubmitting(true);
-    setWakingServer(false);
     setFailed(false);
 
     const message = `${form.project_type ? `${form.project_type} project.` : "Interior consultation."} (Requested via website pop-up.)`;
@@ -231,7 +228,6 @@ export default function PromoPopup() {
     }
 
     setSubmitting(false);
-    setWakingServer(false);
   };
 
   if (!open) return null;
@@ -366,19 +362,13 @@ export default function PromoPopup() {
                   </select>
                 </div>
 
-                {wakingServer && (
-                  <p className="flex items-start gap-2 rounded-xl bg-gold/15 px-3.5 py-2.5 text-[0.84rem] leading-5 text-gold-light ring-1 ring-gold/25">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-gold-light" aria-hidden="true" />
-                    Connecting to our team — this can take a few seconds. Please don&apos;t close this.
-                  </p>
-                )}
 
                 <button
                   type="submit"
                   disabled={submitting}
                   className="group mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold-fill px-6 py-3.5 text-[0.84rem] font-bold uppercase tracking-[0.1em] text-sage-950 shadow-gold transition-all duration-300 ease-smooth hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-60"
                 >
-                  {submitting ? (wakingServer ? "Waking up…" : "Sending…") : failed ? "Try again" : "Request a callback"}
+                  {submitting ? "Sending…" : failed ? "Try again" : "Request a callback"}
                   <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
                 </button>
               </form>

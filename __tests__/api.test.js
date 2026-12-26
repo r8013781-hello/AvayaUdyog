@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { api, onSlowRequest, warmUpApi, __resetWarmUpForTests } from "../lib/api";
+import { api, warmUpApi, __resetWarmUpForTests } from "../lib/api";
 
 // Trimmed to match the trimmed lib/api.js — only submitEnquiry and
-// onSlowRequest exist in this app (no auth/token surface, see the
+// the review reads exist in this app (no auth/token surface, see the
 // migration report for why). The root app's api.test.js has equivalent
 // coverage for the full CRM API client, unchanged, in the Vite app.
 
@@ -16,7 +16,12 @@ function mockFetchOnce(body, ok = true, status = ok ? 200 : 400) {
   );
 }
 
+const isHealth = ([url]) => url.endsWith("/health");
+const posts = () => global.fetch.mock.calls.filter(([, options]) => options?.method === "POST");
+
 describe("marketing api client", () => {
+  beforeEach(() => __resetWarmUpForTests());
+
   afterEach(() => {
     global.fetch?.mockRestore?.();
   });
@@ -26,8 +31,8 @@ describe("marketing api client", () => {
     const formData = { name: "Priya", phone: "9999999999", email: "", city: "", address: "", message: "Hello" };
     await api.submitEnquiry(formData);
 
-    expect(global.fetch).toHaveBeenCalledTimes(1);
-    const [url, options] = global.fetch.mock.calls[0];
+    expect(posts()).toHaveLength(1);
+    const [url, options] = posts()[0];
     expect(url).toContain("/enquiries");
     expect(options.method).toBe("POST");
     expect(options.headers.Authorization).toBeUndefined();
@@ -41,42 +46,90 @@ describe("marketing api client", () => {
     ).rejects.toThrow("Request failed.");
   });
 
-  it("throws a clear message when the network request itself fails", async () => {
+  it("throws a clear message straight away when the visitor is offline", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     global.fetch = vi.fn(() => Promise.reject(new TypeError("Failed to fetch")));
-    await expect(
-      api.submitEnquiry({ name: "", phone: "", email: "", city: "", address: "", message: "" }),
-    ).rejects.toThrow("Could not reach the server");
+    await expect(api.submitEnquiry({ name: "Test" })).rejects.toThrow("Could not reach the server");
+    vi.restoreAllMocks();
   });
+});
 
-  it("fires a slow-request event if a request is still pending after 4s (cold-start warning)", async () => {
+/**
+ * A sleeping server makes the browser reject requests outright for up to a
+ * minute. That used to surface as "Could not reach the server" on an enquiry.
+ */
+describe("a sleeping server", () => {
+  const ok = (body) => ({ ok: true, status: 200, json: () => Promise.resolve(body) });
+
+  beforeEach(() => {
+    __resetWarmUpForTests();
     vi.useFakeTimers();
-    let resolveFetch;
-    global.fetch = vi.fn(() => new Promise((resolve) => { resolveFetch = resolve; }));
+  });
+  afterEach(() => vi.useRealTimers());
 
-    const handler = vi.fn();
-    const unsubscribe = onSlowRequest(handler);
+  /** Rejects everything until `wakesAt` ms have passed, then answers. */
+  function sleepingUntil(wakesAt, body = { id: 1 }) {
+    const start = Date.now();
+    global.fetch = vi.fn(() =>
+      Date.now() - start < wakesAt ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve(ok(body)),
+    );
+  }
 
-    const pending = api.submitEnquiry({ name: "Test", phone: "1", email: "", city: "", address: "", message: "hi" });
-
-    await vi.advanceTimersByTimeAsync(3999);
-    expect(handler).not.toHaveBeenCalled();
-
-    await vi.advanceTimersByTimeAsync(2);
-    expect(handler).toHaveBeenCalledTimes(1);
-
-    resolveFetch({ ok: true, status: 200, json: () => Promise.resolve({ id: 1 }) });
-    await pending;
-    unsubscribe();
-    vi.useRealTimers();
+  it("holds the enquiry until the server is up, then sends it once", async () => {
+    sleepingUntil(40_000);
+    const pending = api.submitEnquiry({ name: "Priya" });
+    await vi.advanceTimersByTimeAsync(39_000);
+    expect(posts()).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(pending).resolves.toEqual({ id: 1 });
+    expect(posts()).toHaveLength(1);
   });
 
-  it("does not fire the slow-request event when a request resolves quickly", async () => {
-    mockFetchOnce({ id: 1 });
-    const handler = vi.fn();
-    const unsubscribe = onSlowRequest(handler);
-    await api.submitEnquiry({ name: "Test", phone: "1", email: "", city: "", address: "", message: "hi" });
-    expect(handler).not.toHaveBeenCalled();
-    unsubscribe();
+  it("never sends an enquiry twice, even when the send itself fails", async () => {
+    global.fetch = vi.fn((url) =>
+      url.endsWith("/health") ? Promise.resolve(ok({})) : Promise.reject(new TypeError("Failed to fetch")),
+    );
+    await expect(api.submitEnquiry({ name: "Priya" })).rejects.toThrow("Could not reach the server");
+    expect(posts()).toHaveLength(1);
+  });
+
+  it("gives up with a clear message after about a minute", async () => {
+    sleepingUntil(Infinity);
+    const outcome = expect(api.submitEnquiry({ name: "Priya" })).rejects.toThrow("Could not reach the server");
+    await vi.advanceTimersByTimeAsync(61_000);
+    await outcome;
+    expect(posts()).toHaveLength(1);
+  });
+
+  it("gives up on a wake-up check that never answers", async () => {
+    global.fetch = vi.fn((url, { signal }) =>
+      url.endsWith("/health")
+        ? new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted"))))
+        : Promise.resolve(ok({ id: 2 })),
+    );
+    const pending = api.submitEnquiry({ name: "Priya" });
+    await vi.advanceTimersByTimeAsync(61_000);
+    await expect(pending).resolves.toEqual({ id: 2 });
+  });
+
+  it("does not check again when the warm-up already found it awake", async () => {
+    sleepingUntil(0);
+    await warmUpApi();
+    await api.submitEnquiry({ name: "Priya" });
+    expect(global.fetch.mock.calls.filter(isHealth)).toHaveLength(1);
+  });
+
+  it("loads the reviews once the server is up", async () => {
+    sleepingUntil(20_000, [{ id: 1 }]);
+    const pending = api.getPublicReviews();
+    await vi.advanceTimersByTimeAsync(25_000);
+    await expect(pending).resolves.toEqual([{ id: 1 }]);
+  });
+
+  it("reads without a content type, which would cost an extra round trip", async () => {
+    sleepingUntil(0, []);
+    await api.getPublicReviews();
+    expect(global.fetch.mock.calls[0][1].headers).toBeUndefined();
   });
 });
 
@@ -89,7 +142,7 @@ describe("marketing api client", () => {
  * delay off the submit path.
  *
  * The constraint that matters is that it stays cheap and invisible: exactly
- * one request per page load, no polling, no slow-request event of its own, and
+ * one request per page load, no polling, and
  * nothing that could show up in analytics.
  */
 describe("cold-start warm-up", () => {
@@ -134,21 +187,5 @@ describe("cold-start warm-up", () => {
   it("swallows a failure — a warm-up must never surface to the visitor", async () => {
     global.fetch = vi.fn(() => Promise.reject(new TypeError("Failed to fetch")));
     await expect(warmUpApi()).resolves.toBe(false);
-  });
-
-  it("does not fire the slow-request notice on its own", async () => {
-    // The "Waking up the server" message belongs to a submit the visitor is
-    // actually waiting on, not to a background warm-up they never asked for.
-    vi.useFakeTimers();
-    global.fetch = vi.fn(() => new Promise(() => {}));
-    const handler = vi.fn();
-    const unsubscribe = onSlowRequest(handler);
-
-    warmUpApi();
-    await vi.advanceTimersByTimeAsync(10000);
-
-    expect(handler).not.toHaveBeenCalled();
-    unsubscribe();
-    vi.useRealTimers();
   });
 });

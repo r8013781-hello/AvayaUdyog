@@ -23,7 +23,7 @@ import {
 import { createEnquirySubmitter } from "../lib/enquirySubmission";
 import { GOOGLE_PROFILE_URL, STUDIO } from "../lib/googleProfile";
 import { PROJECT_TYPES } from "../lib/projectTypes";
-import { api, onSlowRequest, warmUpApi } from "../lib/api";
+import { api, warmUpApi } from "../lib/api";
 import {
   trackPhoneClick,
   trackEmailClick,
@@ -79,7 +79,6 @@ export default function Footer() {
   const [submitted, setSubmitted] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [wakingServer, setWakingServer] = useState(false);
   const revertTimer = useRef(null);
   const warmedRef = useRef(false);
 
@@ -98,7 +97,6 @@ export default function Footer() {
   // The backend spins down after inactivity on its current hosting plan —
   // the first submission after idle can take up to a minute to wake it back
   // up. Say so, rather than leaving the button looking frozen.
-  useEffect(() => onSlowRequest(() => setWakingServer(true)), []);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -120,7 +118,6 @@ export default function Footer() {
     }
 
     setSubmitting(true);
-    setWakingServer(false);
     setSubmitFailed(false);
 
     /* Delivery, duplicate suppression and the local draft all live in the
@@ -153,7 +150,6 @@ export default function Footer() {
     }
 
     setSubmitting(false);
-    setWakingServer(false);
   };
 
   const fieldClass = (name) =>
@@ -443,14 +439,8 @@ export default function Footer() {
                     {errors.message && <FieldError message={errors.message} />}
                   </div>
 
-                  {wakingServer && (
-                    <p className="flex items-start gap-2.5 rounded-2xl border border-line-gold bg-gold-soft/70 px-4 py-3 text-xs leading-5 text-gold-deep">
-                      <span className="mt-0.5 h-2 w-2 flex-shrink-0 animate-pulse rounded-full bg-gold-deep" aria-hidden="true" />
-                      <span>Just a moment — connecting to our team. This can take a little longer than usual. Please don&apos;t refresh.</span>
-                    </p>
-                  )}
                   <button type="submit" disabled={submitting} className="btn-primary group w-full disabled:opacity-60">
-                    {submitting ? (wakingServer ? "Waking up…" : "Sending…") : submitFailed ? "Try again" : "Send Inquiry"}
+                    {submitting ? "Sending…" : submitFailed ? "Try again" : "Send Inquiry"}
                     <Send
                       size={15}
                       className="transition-transform duration-300 group-hover:translate-x-0.5"

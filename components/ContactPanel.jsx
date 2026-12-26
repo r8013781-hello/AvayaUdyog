@@ -19,7 +19,7 @@ import { loadEnquiryDraft, clearEnquiryDraft, clearLegacyInbox } from "../lib/cr
 import { createEnquirySubmitter } from "../lib/enquirySubmission";
 import { GOOGLE_PROFILE_URL, STUDIO } from "../lib/googleProfile";
 import { COMMERCIAL_PROJECT, PROJECT_TYPES } from "../lib/projectTypes";
-import { api, onSlowRequest, warmUpApi } from "../lib/api";
+import { api, warmUpApi } from "../lib/api";
 import {
   trackDirectionsClick,
   trackPhoneClick,
@@ -69,7 +69,6 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
   const [sent, setSent] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [wakingServer, setWakingServer] = useState(false);
   /* A draft restored from a previous failed attempt, so the notice can say so. */
   const [restoredDraft, setRestoredDraft] = useState(false);
   const panelRef = useRef(null);
@@ -79,7 +78,6 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
   const warmedRef = useRef(false);
 
   useEffect(() => () => clearTimeout(revertTimer.current), []);
-  useEffect(() => onSlowRequest(() => setWakingServer(true)), []);
 
   /* Retire the old, misleadingly-named "inbox" key from returning visitors. */
   useEffect(() => clearLegacyInbox(), []);
@@ -166,7 +164,6 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
     }
 
     setSubmitting(true);
-    setWakingServer(false);
     setSubmitFailed(false);
 
     /* The submitter owns delivery, duplicate suppression and the draft; this
@@ -201,7 +198,6 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
     }
 
     setSubmitting(false);
-    setWakingServer(false);
   };
 
   const fieldClass = (name) =>
@@ -220,7 +216,7 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
 
       {/* `invisible` keeps the closed drawer out of the tab order; because
           visibility transitions discretely, the exit still animates fully. */}
-      <aside
+      <div
         ref={panelRef}
         className={`fixed inset-y-0 right-0 z-[90] flex w-full flex-col border-l border-line bg-canvas-soft shadow-float transition-all duration-500 ease-smooth sm:w-[27.5rem] ${
           isOpen ? "visible translate-x-0" : "invisible translate-x-full"
@@ -441,14 +437,8 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
                     {errors.message && <FieldError message={errors.message} />}
                   </div>
 
-                  {wakingServer && (
-                    <p className="flex items-start gap-2.5 rounded-2xl border border-line-gold bg-gold-soft/70 px-4 py-3 text-xs leading-5 text-gold-deep">
-                      <span className="mt-0.5 h-2 w-2 flex-shrink-0 animate-pulse rounded-full bg-gold-deep" aria-hidden="true" />
-                      <span>Just a moment — connecting to our team. This can take a little longer than usual. Please don&apos;t refresh.</span>
-                    </p>
-                  )}
                   <button type="submit" disabled={submitting} className="btn-primary group w-full disabled:opacity-60">
-                    {submitting ? (wakingServer ? "Waking up…" : "Sending…") : submitFailed ? "Try again" : "Send Inquiry"}
+                    {submitting ? "Sending…" : submitFailed ? "Try again" : "Send Inquiry"}
                     <Send
                       size={15}
                       className="transition-transform duration-300 group-hover:translate-x-0.5"
@@ -545,7 +535,7 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
             </div>
           </div>
         </div>
-      </aside>
+      </div>
     </>
   );
 }

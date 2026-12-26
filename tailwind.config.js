@@ -45,7 +45,7 @@ export default {
         ink: {
           DEFAULT: "#152219",
           soft: "#3a4d41",
-          muted: "#6b7f72",
+          muted: "#5b6e62",
           faint: "#9caba1",
         },
 
