@@ -14,6 +14,7 @@ import { responsive } from "../lib/responsiveImage";
 const HOME_SPACES = [
   {
     title: "Full homes",
+    tag: "Every room",
     href: "/services/residential-interior-design",
     src: "/gallery/renders/living-room/living-room-render-06.jpg",
     alt: "3D design of a living room with a white textured feature wall and a corner sofa",
@@ -21,6 +22,7 @@ const HOME_SPACES = [
   },
   {
     title: "Luxury homes",
+    tag: "Made for you",
     href: "/services/luxury-home-interiors",
     src: "/gallery/renders/bedroom/bedroom-render-09.jpg",
     alt: "3D design of a bedroom with a tan panelled headboard and warm cove lighting",
@@ -28,6 +30,7 @@ const HOME_SPACES = [
   },
   {
     title: "Modular kitchens",
+    tag: "Cooking and storage",
     href: "/services/modular-kitchen",
     src: "/gallery/renders/living-room/living-room-render-05.jpg",
     alt: "3D design of an L-shaped modular kitchen in cream with dark accents",
@@ -35,6 +38,7 @@ const HOME_SPACES = [
   },
   {
     title: "Renovation",
+    tag: "Homes you live in",
     href: "/services/home-renovation",
     src: "/gallery/renders/living-room/living-room-render-08.jpg",
     alt: "3D design of a living room with mirrored wall panels and a grey-blue corner sofa",
@@ -52,27 +56,31 @@ const COMMERCIAL_PAGE = "/services/commercial-interior-design";
 const BUSINESS_SPACES = [
   {
     title: "Offices",
+    tag: "Work",
     href: `${COMMERCIAL_PAGE}#offices`,
     src: "/commercial/office-boardroom.webp",
     alt: "Boardroom with a long timber table and tan leather chairs",
-    text: "Reception, workstations, cabins and meeting rooms, planned around how your team works and what your clients see first.",
+    text: "Reception, cabins and meeting rooms planned around how your team works.",
   },
   {
     title: "Shops",
+    tag: "Retail",
     href: `${COMMERCIAL_PAGE}#shops`,
     src: "/commercial/shop-wooden-cabinets.webp",
     alt: "Shop lined with carved wooden display cabinets",
-    text: "Clothing, jewellery, electronics and more. A layout that shows more stock without making the shop feel crowded.",
+    text: "Clothing, jewellery, electronics and more. More stock on show, without the crowding.",
   },
   {
     title: "Showrooms",
+    tag: "Display",
     href: `${COMMERCIAL_PAGE}#showrooms`,
     src: "/commercial/showroom-jewellery.webp",
     alt: "Jewellery showroom with lit glass display counters and wood-panelled walls",
-    text: "Display, lighting and movement arranged so the product gets the attention and the customer has room to decide.",
+    text: "Display and lighting that give the product the attention and the customer room to decide.",
   },
   {
     title: "Restaurants",
+    tag: "Dining",
     href: `${COMMERCIAL_PAGE}#restaurants`,
     src: "/commercial/restaurant-carved-wall.webp",
     alt: "Restaurant with a carved lotus wall, cane-backed chairs and woven lamps",
@@ -80,78 +88,103 @@ const BUSINESS_SPACES = [
   },
 ];
 
-function AudienceSection({ id, eyebrow, title, accent, intro, spaces, columns, note, cta, more, dark }) {
+/* Wide and narrow tiles swap sides from one row to the next. The business
+   section starts on the opposite side, so the pair reads as a mirror. */
+const WIDE = "lg:col-span-7";
+const NARROW = "lg:col-span-5";
+const SPANS = [WIDE, NARROW, NARROW, WIDE];
+const MIRRORED_SPANS = [NARROW, WIDE, WIDE, NARROW];
+
+function SpaceTile({ title, tag, href, src, alt, text, span }) {
+  return (
+    <li className={span}>
+      <SectionLink
+        href={href}
+        className="group relative isolate flex h-[19rem] flex-col justify-end overflow-hidden rounded-[1.5rem] bg-sage-900 shadow-soft transition-shadow duration-500 ease-smooth hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold lg:h-[23rem]"
+      >
+        <img
+          src={src}
+          {...responsive(src, "(min-width: 1200px) 660px, (min-width: 768px) 55vw, 100vw")}
+          {...imageSize(src)}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-[1100ms] ease-smooth group-hover:scale-[1.05]"
+        />
+        <span
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-sage-950 via-sage-950/70 via-40% to-transparent to-75%"
+          aria-hidden="true"
+        />
+        <span className="flex items-end justify-between gap-5 p-6 sm:p-7">
+          <span className="block">
+            <span className="block text-[0.72rem] font-bold uppercase tracking-[0.16em] text-gold-light">{tag}</span>
+            <span className="mt-2 block font-display text-[1.5rem] font-semibold leading-tight text-white lg:text-[1.7rem]">
+              {title}
+            </span>
+            <span className="mt-2 block max-w-[25rem] text-[0.94rem] leading-[1.65] text-white/85">{text}</span>
+          </span>
+          <span
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-white/35 bg-white/10 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-gold-light group-hover:bg-gold-light group-hover:text-sage-950"
+            aria-hidden="true"
+          >
+            <ArrowUpRight size={18} />
+          </span>
+        </span>
+      </SectionLink>
+    </li>
+  );
+}
+
+function AudienceSection({ id, eyebrow, title, accent, intro, spaces, note, cta, more, dark }) {
   const tone = dark
     ? {
-        section: "bg-sage-950",
+        section: "bg-sage-950 !py-20",
         eyebrow: "[&::before]:bg-gold-light/70 text-gold-light",
         heading: "text-white",
         accent: "text-gold-light",
         body: "text-white/80",
-        cardTitle: "text-white group-hover:text-gold-light",
-        arrow: "text-gold-light",
         link: "text-white decoration-gold-light/60 hover:text-gold-light",
         note: "text-white/60",
-        button: "bg-white text-sage-900 hover:bg-gold-soft",
+        button: "!bg-white !text-sage-900 hover:!bg-gold-soft",
       }
     : {
-        section: "bg-canvas",
+        // No background of its own: a second wash here left a visible seam.
+        section: "!pb-20 !pt-10",
         eyebrow: "",
         heading: "text-ink",
         accent: "text-sage-600",
         body: "text-ink-soft",
-        cardTitle: "text-ink group-hover:text-sage-700",
-        arrow: "text-sage-600",
         link: "text-sage-800 decoration-gold hover:text-sage-600",
         note: "text-ink-muted",
         button: "",
       };
+  const spans = dark ? MIRRORED_SPANS : SPANS;
 
   return (
-    <div id={id} className={`section scroll-mt-16 !py-20 md:scroll-mt-20 ${tone.section}`}>
+    <div id={id} className={`section scroll-mt-16 md:scroll-mt-20 ${tone.section}`}>
+      {dark && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -right-32 -top-24 h-[28rem] w-[28rem] rounded-full bg-sage-500/20 blur-[130px]" />
+          <div className="absolute -bottom-32 -left-24 h-[24rem] w-[24rem] rounded-full bg-gold/[0.12] blur-[120px]" />
+        </div>
+      )}
+
       <div className="shell relative">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <span className={`eyebrow ${tone.eyebrow}`}>{eyebrow}</span>
-            <h3 className={`display mt-6 text-[2.2rem] sm:text-5xl ${tone.heading}`}>
-              {title} <span className={`accent ${tone.accent}`}>{accent}</span>
-            </h3>
-          </div>
-          <p className={`max-w-prose2 text-[1rem] leading-[1.85] lg:col-span-5 ${tone.body}`}>{intro}</p>
+        <span className={`eyebrow ${tone.eyebrow}`}>{eyebrow}</span>
+        <div className="mt-5 grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-5">
+          <h3 className={`display !leading-[1.12] text-[1.75rem] sm:text-[2rem] lg:col-span-7 ${tone.heading}`}>
+            {title} <span className={`accent ${tone.accent}`}>{accent}</span>
+          </h3>
+          <p className={`max-w-prose2 text-[1rem] leading-[1.8] lg:col-span-5 ${tone.body}`}>{intro}</p>
         </div>
 
-        <ul className={`mt-12 grid gap-10 md:gap-6 lg:gap-8 ${columns}`}>
-          {spaces.map(({ title: name, href, src, alt, text }) => (
-            <li key={name}>
-              <SectionLink href={href} className="group flex h-full flex-col">
-                <span className="block overflow-hidden rounded-[1.25rem]">
-                  <img
-                    src={src}
-                    {...responsive(src, "(min-width: 768px) 33vw, 100vw")}
-                    {...imageSize(src)}
-                    alt={alt}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[4/3] h-auto w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-[1.03]"
-                  />
-                </span>
-                <span className="mt-6 flex items-center justify-between gap-4">
-                  <span className={`font-display text-[1.35rem] font-semibold leading-tight transition-colors ${tone.cardTitle}`}>
-                    {name}
-                  </span>
-                  <ArrowUpRight
-                    size={20}
-                    aria-hidden="true"
-                    className={`flex-shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${tone.arrow}`}
-                  />
-                </span>
-                <span className={`mt-3 text-[0.95rem] leading-[1.8] ${tone.body}`}>{text}</span>
-              </SectionLink>
-            </li>
+        <ul className="mt-9 grid gap-4 md:grid-cols-2 lg:mt-10 lg:grid-cols-12 lg:gap-5">
+          {spaces.map((space, index) => (
+            <SpaceTile key={space.title} {...space} span={spans[index]} />
           ))}
         </ul>
 
-        <div className="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
+        <div className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
           <PageCTAButton triggerSource={cta.source} projectType={cta.projectType} className={tone.button}>
             {cta.label}
           </PageCTAButton>
@@ -177,7 +210,6 @@ export function ForHomes() {
       accent="knows how you live."
       intro="Where the family gathers, how you cook, what you want out of sight. We start with your routine, then design and build around it, with one studio responsible throughout."
       spaces={HOME_SPACES}
-      columns="md:grid-cols-2 lg:grid-cols-4"
       note="Pictures are 3D designs by our studio."
       cta={{ label: "Discuss Your Home", source: "home_residential_cta", projectType: RESIDENTIAL_PROJECT }}
       more={{ label: "How a home project runs", href: "/services/residential-interior-design#process" }}
@@ -193,9 +225,8 @@ export function ForBusiness() {
       eyebrow="For Your Business"
       title="Your space is doing business"
       accent="before you say a word."
-      intro="We design and fit out workplaces, shops and restaurants with one studio responsible from the first plan to handover, and the work planned around the day you need to open."
+      intro="We design and fit out workplaces, shops and restaurants, with one studio responsible throughout and the work planned around your opening day."
       spaces={BUSINESS_SPACES}
-      columns="md:grid-cols-2 lg:grid-cols-4"
       note="Photographs are design inspiration."
       cta={{ label: "Discuss Your Business Space", source: "home_business_cta", projectType: COMMERCIAL_PROJECT }}
       more={{ label: "How a commercial project runs", href: `${COMMERCIAL_PAGE}#workflow` }}

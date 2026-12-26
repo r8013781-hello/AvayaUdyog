@@ -456,8 +456,8 @@ export default function Footer() {
         <FooterNav />
 
         {/* ---------- Bottom bar ---------- */}
-        {/* Extra room on phones so the WhatsApp button never covers these links. */}
-        <div className="border-t border-line pb-28 pt-8 md:pb-8">
+        {/* Extra room so the WhatsApp button never covers these links. */}
+        <div className="border-t border-line pb-28 pt-8 md:pb-24">
           <div className="flex flex-col items-center justify-between gap-5 md:flex-row">
             <div className="flex items-center gap-3.5">
               {/* A small heritage mark — not a certification, just a nod to "35 years". */}

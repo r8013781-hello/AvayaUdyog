@@ -3,25 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleUserRound, ChevronRight, Eye, EyeOff, X } from "lucide-react";
-import { api, onSlowRequest, setToken } from "../../lib/crm/api";
+import { api, setToken } from "../../lib/crm/api";
+import { waitUntilAwake } from "../../lib/api";
 
 /**
- * The employee sign-in surface, reached only from the navbar's Login button
- * (see components/Navbar.jsx) — there is no standalone /login page anymore.
- * A successful sign-in stores the token and hands off to /portal, which now
- * renders the CRM directly and nothing else (see EmployeeLogin.jsx).
+ * The employee sign-in box. It opens from the footer's "Staff Login" link and
+ * by itself on /portal when nobody is signed in (see EmployeeLogin.jsx, which
+ * passes onSignedIn because it is already on the page a sign-in leads to).
  */
-export default function LoginModal({ isOpen, onClose }) {
+export default function LoginModal({ isOpen, onClose, onSignedIn }) {
   const router = useRouter();
   const [employeeId, setEmployeeId] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [signingIn, setSigningIn] = useState(false);
-  const [wakingServer, setWakingServer] = useState(false);
   const closeRef = useRef(null);
-
-  useEffect(() => onSlowRequest(() => setWakingServer(true)), []);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -46,23 +43,25 @@ export default function LoginModal({ isOpen, onClose }) {
     setShowPassword(false);
     setError("");
     setSigningIn(false);
-    setWakingServer(false);
   }, [isOpen]);
 
   const login = async (event) => {
     event.preventDefault();
     setSigningIn(true);
-    setWakingServer(false);
     setError("");
     try {
+      await waitUntilAwake();
       const { token } = await api.login(employeeId.trim(), password);
       setToken(token);
+      if (onSignedIn) {
+        onSignedIn();
+        return;
+      }
       onClose();
       router.push("/portal");
     } catch (err) {
       setError(err.message || "The employee ID or password is incorrect.");
       setSigningIn(false);
-      setWakingServer(false);
     }
   };
 
@@ -151,14 +150,8 @@ export default function LoginModal({ isOpen, onClose }) {
                 {error}
               </p>
             )}
-            {wakingServer && (
-              <p className="flex items-start gap-2.5 rounded-xl border border-line-gold bg-gold-soft/70 px-3 py-2.5 text-xs leading-5 text-gold-deep">
-                <span className="mt-0.5 h-2 w-2 flex-shrink-0 animate-pulse rounded-full bg-gold-deep" aria-hidden="true" />
-                <span>Just a moment — connecting. This can take a little longer than usual.</span>
-              </p>
-            )}
             <button disabled={signingIn} className="btn-primary w-full disabled:opacity-60">
-              {signingIn ? (wakingServer ? "Waking up…" : "Signing in…") : "Sign in"}
+              {signingIn ? "Signing in…" : "Sign in"}
               <ChevronRight size={16} />
             </button>
           </form>

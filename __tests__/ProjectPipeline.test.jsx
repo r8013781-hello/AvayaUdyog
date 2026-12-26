@@ -5,6 +5,7 @@ import EmployeeLogin from "../components/crm/EmployeeLogin";
 import { api, getToken } from "../lib/crm/api";
 import { NotificationsProvider } from "../lib/crm/notifications";
 
+vi.mock("../lib/api", () => ({ waitUntilAwake: () => Promise.resolve() }));
 vi.mock("../lib/crm/api", () => ({
   api: {
     me: vi.fn(),

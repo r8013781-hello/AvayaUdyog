@@ -23,11 +23,13 @@ import {
   X,
 } from "lucide-react";
 import { api, getToken, onUnauthorized, setToken } from "../../lib/crm/api";
+import { waitUntilAwake } from "../../lib/api";
 import QuotationWorkspace from "./QuotationWorkspace";
 import ReceiptWorkspace from "./ReceiptWorkspace";
 import AdminPanel from "./AdminPanel";
 import ProjectsPanel from "./ProjectsPanel";
 import ReviewsPanel from "./ReviewsPanel";
+import LoginModal from "./LoginModal";
 import LeadDetailsCard from "./LeadDetailsCard";
 import { useConfirm, useToast } from "../../lib/crm/notifications";
 import { Badge, money, Stat } from "../../lib/crm/crmUi";
@@ -56,10 +58,14 @@ export default function EmployeeLogin({ onBackToSite }) {
   const [selectedLead, setSelectedLead] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  useEffect(() => {
+  const [leaving, setLeaving] = useState(false);
+  const loadSession = () => {
     if (!getToken()) { setCheckingSession(false); return; }
-    api.me().then(setEmployee).catch(() => setToken(null)).finally(() => setCheckingSession(false));
-  }, []);
+    setCheckingSession(true);
+    // Asked while the server is still waking, this would fail and sign them out.
+    waitUntilAwake().then(() => api.me()).then(setEmployee).catch(() => setToken(null)).finally(() => setCheckingSession(false));
+  };
+  useEffect(loadSession, []);
 
   // A token can expire (or be revoked) mid-session — without this, every
   // subsequent API call would just keep failing silently with the user
@@ -76,6 +82,7 @@ export default function EmployeeLogin({ onBackToSite }) {
   }, []);
 
   const signOut = () => {
+    setLeaving(true);
     setToken(null);
     setEmployee(null);
     setLeads([]);
@@ -141,19 +148,20 @@ export default function EmployeeLogin({ onBackToSite }) {
   const dueTasks = followups.filter((item) => !item.done);
   const topPriorityTask = dueTasks[0];
 
-  // No standalone login page anymore — signing in happens from the navbar's
-  // popup (components/crm/LoginModal.jsx). Arriving here without a valid
-  // session (never signed in, or a token that expired mid-visit, which the
-  // onUnauthorized handler above clears) just bounces back to the site
-  // instead of rendering a login form of its own.
-  useEffect(() => {
-    if (!checkingSession && !employee) onBackToSite();
-  }, [checkingSession, employee, onBackToSite]);
+  // Nobody signed in (or the session ran out): ask here, rather than sending
+  // them back to the homepage to hunt for the login link.
+  if (!checkingSession && !employee && !leaving) {
+    return (
+      <div className="min-h-screen bg-sage-950">
+        <LoginModal isOpen onClose={onBackToSite} onSignedIn={loadSession} />
+      </div>
+    );
+  }
 
   if (checkingSession || !employee) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-sage-950 text-sm font-semibold text-sage-100">
-        Restoring your session…
+        {leaving ? "Signing out…" : "Opening your workspace…"}
       </div>
     );
   }

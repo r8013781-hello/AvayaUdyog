@@ -62,29 +62,30 @@ export default function Services() {
       </div>
 
       <div className="shell relative">
-        <div className="reveal flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
-          <div>
-            <span className="eyebrow">Our Services</span>
-            <h2 className="display display-fluid mt-6 text-ink">
-              Homes to live in.
-              <br />
-              <span className="accent text-sage-600">Spaces that do business.</span>
-            </h2>
-          </div>
-          <p className="max-w-xs text-[0.94rem] leading-[1.8] text-ink-muted md:pb-2">
-            Homes, offices, shops and restaurants, all held to the same promise:
-            real care and an uncompromising eye for detail.{" "}
-            <SectionLink
-              href="/#which-service"
-              className="font-semibold text-sage-700 underline underline-offset-2 transition-colors hover:text-sage-900"
-            >
-              Not sure which one you need? Start from the problem instead.
-            </SectionLink>
+        {/* Homes and business share the plain line, so the green accent never
+            favours one of them. Centred, like the gallery's opener, so it reads as the title of the
+            whole section and not as a twin of the "For Your Home" heading. */}
+        <div className="reveal text-center">
+          <span className="eyebrow-center">Our Services</span>
+          <h2 className="display display-fluid mt-6 text-ink">
+            Homes and businesses,
+            <br />
+            <span className="accent text-sage-600">designed with care.</span>
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-[1rem] leading-[1.8] text-ink-soft">
+            Family homes, offices, shops and restaurants, all held to the same
+            standard of design and finish.
           </p>
+          <SectionLink
+            href="/#which-service"
+            className="mt-4 inline-block text-[0.95rem] font-semibold text-sage-800 underline decoration-gold underline-offset-4 transition-colors hover:text-sage-600"
+          >
+            Not sure which one you need?
+          </SectionLink>
         </div>
       </div>
 
-      <div className="mt-14">
+      <div className="mt-6 md:mt-8">
         <ForHomes />
         <ForBusiness />
       </div>
