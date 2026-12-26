@@ -73,7 +73,7 @@ export default function Hero() {
                 aria-hidden="true"
               />
               <h1 className="mt-4 font-display text-[1.15rem] font-semibold leading-snug tracking-[0.02em] text-gold-light [text-shadow:0_2px_18px_rgba(0,0,0,0.5)] sm:text-[1.5rem] lg:text-[1.75rem]">
-                Luxury Interior Designer in Kolkata, Serving Clients Across India
+                Luxury Interior Designers in Kolkata, Serving Clients Across India
               </h1>
             </div>
 
@@ -88,11 +88,10 @@ export default function Hero() {
             <p
               className={`mt-7 max-w-prose2 text-[1.05rem] leading-[1.85] text-white/90 ${enterClass}`}
             >
-              For over three decades,{" "}
-              <span className="font-semibold text-white">Avaya Udyog</span> has
-              shaped residential and commercial spaces with timeless
-              craftsmanship, warm homely atmospheres, and a promise of complete
-              client satisfaction.
+              <span className="font-semibold text-white">Avaya Udyog</span> is a
+              Kolkata studio of interior designers and decorators with over 35
+              years of experience. We design, build and furnish homes and
+              business spaces, with one team from first sketch to handover.
             </p>
 
             <div

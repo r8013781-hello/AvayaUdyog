@@ -69,10 +69,10 @@ export default function About() {
             className="reveal mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80"
             data-reveal-delay="0.16s"
           >
-            For over three decades, Avaya Udyog has been at the forefront of
-            innovative interior design — combining meticulous planning,
-            premium materials, and expressive detailing to create spaces that
-            feel grand, warm, and deeply personal.
+            Avaya Udyog is an interior design company in Kolkata with more than
+            35 years of experience. We plan carefully, choose good materials
+            and look after the details, so your space feels warm, personal and
+            built to last.
           </p>
 
           {/* Principles as a hairline-divided list rather than stacked cards. */}

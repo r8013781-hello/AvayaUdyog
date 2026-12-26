@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CookingPot, Ruler, Layers, ShieldCheck } from "lucide-react";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
+import GuideLinks from "../../../../components/GuideLinks";
 import { serviceSchema, webPageSchema, faqSchema } from "../../../../lib/schema";
 import PageCTAButton from "../../../../components/PageCTAButton";
 import SectionLink from "../../../../components/SectionLink";
@@ -8,9 +9,9 @@ import { imageSize } from "../../../../lib/imageDimensions";
 import { responsive } from "../../../../lib/responsiveImage";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Modular Kitchen Design in Kolkata | Avaya Udyog";
+const TITLE = "Modular Kitchen in Kolkata: Design & Fitting | Avaya Udyog";
 const DESCRIPTION =
-  "Modular kitchen design in Kolkata: layouts, materials, hardware and finishes, planned and fitted by a studio with 35+ years in interiors.";
+  "Planning a modular kitchen in Kolkata? Layout, materials, hardware and finishes, designed and fitted by one studio with 35+ years in interiors.";
 const OG_IMAGE = `${SITE_URL}/gallery/renders/kitchen/kitchen-render-01.jpg`;
 const PAGE_URL = `${SITE_URL}/services/modular-kitchen`;
 
@@ -324,6 +325,12 @@ export default function ModularKitchenPage() {
           </div>
         </div>
       </section>
+
+      <GuideLinks
+        slugs={["modular-vs-carpenter-kitchen-kolkata", "materials-for-kolkata-climate"]}
+        accent="for your kitchen."
+        className="!pt-0"
+      />
 
       <section className="section !pt-0 !pb-16">
         <div className="shell relative">

@@ -10,6 +10,7 @@ import Gallery from "../../components/Gallery";
 import AboutCompany from "../../components/AboutCompany";
 import Testimonials from "../../components/Testimonials";
 import FAQ from "../../components/FAQ";
+import GuideLinks from "../../components/GuideLinks";
 import { faqSchema } from "../../lib/schema";
 import { FAQS } from "../../lib/faqs";
 
@@ -18,6 +19,16 @@ import { FAQS } from "../../lib/faqs";
 // app's App.jsx (Hero, Marquee, About, Services, Gallery, AboutCompany,
 // Testimonials). Navbar/Footer/WhatsappButton/ContactModalProvider live in
 // layout.jsx since they wrap every route, not just this one.
+// The guides that answer what people ask before hiring a studio.
+const HOME_GUIDES = [
+  "interior-design-cost-kolkata",
+  "how-to-read-an-interior-design-quotation",
+  "modular-vs-carpenter-kitchen-kolkata",
+  "old-vs-new-build-kolkata-flats",
+  "apartment-society-rules-renovation-kolkata",
+  "materials-for-kolkata-climate",
+];
+
 export default function HomePage() {
   return (
     <>
@@ -59,6 +70,7 @@ export default function HomePage() {
       {/* Objections last, immediately before the footer's enquiry form —
           answer the hesitation, then offer the way to act on it. */}
       <FAQ />
+      <GuideLinks slugs={HOME_GUIDES} className="bg-sage-50/50" />
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger

@@ -23,7 +23,7 @@ const LAST_MODIFIED = {
   home: "2026-12-26",
   modularKitchen: "2026-12-26",
   renovation: "2026-12-26",
-  insights: "2026-08-23",
+  insights: "2026-12-26",
   residential: "2026-12-26",
   luxury: "2026-12-26",
   // Gained the constraints / workflow / phasing / delivery sections.

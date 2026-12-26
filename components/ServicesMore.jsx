@@ -5,7 +5,7 @@ import { responsive } from "../lib/responsiveImage";
 /**
  * Routing by situation rather than by service name.
  *
- * Every destination is a page or a section that exists. The first six go to
+ * Every destination is a page or a section that exists. The first seven go to
  * the standalone service pages; the next two are sections of
  * this same homepage; the last is the cost article's worksheet.
  */
@@ -41,7 +41,7 @@ const DECISION_PATHS = [
   {
     situation: "We are moving into or reworking a workplace.",
     answer:
-      "Commercial. The design overlaps with residential; the constraints do not — a lease, a landlord, building services, multiple approvers and a date that costs money if it slips.",
+      "Office interiors. Your lease, your landlord's rules and your opening date come first. We plan the layout and the work around them, so the move is planned from the start.",
     href: "/services/commercial-interior-design",
     linkLabel: "Office interiors",
   },
@@ -51,6 +51,13 @@ const DECISION_PATHS = [
       "Commercial, starting from what you sell. How customers move, how the product is lit and where stock is kept are settled first, then the work is planned back from your opening date.",
     href: "/services/commercial-interior-design",
     linkLabel: "Shop and showroom interiors",
+  },
+  {
+    situation: "We are planning a restaurant, café or bar.",
+    answer:
+      "Restaurant interiors, starting from how you serve. Seating, lighting, the counter and the kitchen are planned together, so guests are comfortable and staff can move freely.",
+    href: "/services/commercial-interior-design",
+    linkLabel: "Restaurant, café and bar interiors",
   },
   {
     situation: "We have ideas but no plan, and we are not ready to build.",

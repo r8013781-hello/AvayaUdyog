@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import BriefChecklist from "../../../../components/BriefChecklist";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
+import GuideLinks from "../../../../components/GuideLinks";
 import GoogleRatingLink from "../../../../components/GoogleRatingLink";
 import PageCTAButton from "../../../../components/PageCTAButton";
 import StatStrip from "../../../../components/StatStrip";
@@ -12,9 +13,9 @@ import { responsive } from "../../../../lib/responsiveImage";
 import { RESIDENTIAL_PROJECT } from "../../../../lib/projectTypes";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Residential Interior Designer in Kolkata | Avaya Udyog";
+const TITLE = "Home Interior Designers in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Residential interior designer in Kolkata with 35+ years of experience. Living rooms, bedrooms, kitchens and full homes, from design to handover.";
+  "Home interior designers in Kolkata with 35+ years of experience. Living rooms, bedrooms, kitchens and full homes, from design to handover.";
 const OG_IMAGE = `${SITE_URL}/gallery/renders/living-room/living-room-render-01.jpg`;
 const PAGE_URL = `${SITE_URL}/services/residential-interior-design`;
 
@@ -263,7 +264,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
               Homes &amp; Apartments
             </span>
             <h1 className="display mt-6 text-[2.6rem] text-white sm:text-5xl">
-              Residential interior design in Kolkata,{" "}
+              Home interior design in Kolkata,{" "}
               <span className="accent text-gold-light">shaped around how you live.</span>
             </h1>
             <p className="mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80">
@@ -496,6 +497,11 @@ export default function ResidentialInteriorDesignerKolkataPage() {
           </div>
         </div>
       </section>
+
+      <GuideLinks
+        slugs={["how-to-read-an-interior-design-quotation", "old-vs-new-build-kolkata-flats", "interior-design-cost-kolkata", "false-ceiling-kolkata-humidity"]}
+        className="!pb-0"
+      />
 
       {/* ---------- Cross-links ---------- */}
       <section className="section !py-20">

@@ -9,9 +9,9 @@ import SectionScrollHandler from "../../components/SectionScrollHandler";
 import { localBusinessSchema, websiteSchema } from "../../lib/schema";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Avaya Udyog | Premium Interior Designer in Kolkata";
+const TITLE = "Interior Designers & Decorators in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Looking for the best interior designer in Kolkata? Avaya Udyog delivers luxury residential and commercial interiors with 35+ years of expertise. Book a consultation today.";
+  "Interior designers and decorators in Kolkata for homes, offices, shops and restaurants. 35+ years, 700+ spaces, one team from design to handover.";
 const OG_IMAGE = `${SITE_URL}/hero/exterior.webp`;
 
 // Title/description/canonical/OG/Twitter/JSON-LD — everything specific to

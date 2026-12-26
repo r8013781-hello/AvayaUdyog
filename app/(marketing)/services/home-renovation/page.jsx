@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Hammer, CalendarClock, AlertTriangle, ShieldCheck } from "lucide-react";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
+import GuideLinks from "../../../../components/GuideLinks";
 import { serviceSchema, webPageSchema, faqSchema, imageObjectSchema } from "../../../../lib/schema";
 import PageCTAButton from "../../../../components/PageCTAButton";
 import SectionLink from "../../../../components/SectionLink";
@@ -297,6 +298,12 @@ export default function HomeRenovationPage() {
           </div>
         </div>
       </section>
+
+      <GuideLinks
+        slugs={["old-vs-new-build-kolkata-flats", "apartment-society-rules-renovation-kolkata"]}
+        accent="for your renovation."
+        className="!pt-0"
+      />
 
       <section className="section !pt-0 !pb-16">
         <div className="shell relative">

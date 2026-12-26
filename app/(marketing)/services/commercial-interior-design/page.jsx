@@ -22,7 +22,7 @@ import { responsive } from "../../../../lib/responsiveImage";
 import { COMMERCIAL_PROJECT } from "../../../../lib/projectTypes";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Office & Shop Interior Designers in Kolkata | Avaya Udyog";
+const TITLE = "Office, Shop & Restaurant Interiors in Kolkata | Avaya Udyog";
 const DESCRIPTION =
   "Office, shop, showroom and restaurant interior designers in Kolkata with 35+ years of experience. Planning, design and turnkey fit-out for your business.";
 const OG_IMAGE = `${SITE_URL}/commercial/office-workspace.webp`;
@@ -144,6 +144,22 @@ const RESTAURANT_POINTS = [
   },
 ];
 
+// Planning advice by type of place, not claims about completed projects.
+const RESTAURANT_TYPES = [
+  {
+    title: "Family restaurants",
+    text: "Tables that join for larger groups, a comfortable place to wait, and finishes that clean easily after every sitting.",
+  },
+  {
+    title: "Cafés",
+    text: "A clear counter and queue, a mix of quick and longer seating, and charging points where people settle down to work.",
+  },
+  {
+    title: "Bars and pubs",
+    text: "The bar as the centre of the room, low and layered light, and sound kept inside the space.",
+  },
+];
+
 const BRIEF_ITEMS = [
   "The type of business and what you sell or do there",
   "The city, and the area in square feet",
@@ -177,7 +193,11 @@ const FAQS = [
     a: "Yes. Our studio is in Kolkata and we take on projects across India. Tell us the city when you enquire and we will talk through how site visits and supervision would work.",
   },
   {
-    q: "What does an office or shop interior cost?",
+    q: "What should we settle first for a restaurant or café?",
+    a: "The menu, how you will serve, and roughly how many guests you want to seat. Those three decide the size of the kitchen, the counter and the dining area. If you have not signed the lease yet, it helps to check water, drainage, power and kitchen exhaust before you do.",
+  },
+  {
+    q: "What does an office, shop or restaurant interior cost?",
     a: "It depends on the area, the condition of the space, the building services and the finish you want. We prefer to understand the project before giving a figure, and we discuss cost openly during the consultation.",
   },
 ];
@@ -392,7 +412,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
               Commercial Interiors
             </span>
             <h1 className="display mt-6 text-[2.6rem] text-white sm:text-5xl">
-              Office, shop and showroom interiors in Kolkata,{" "}
+              Office, shop and restaurant interiors in Kolkata,{" "}
               <span className="accent text-gold-light">built around your business.</span>
             </h1>
             <p className="mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80">
@@ -448,7 +468,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
             </div>
             <div className="lg:col-span-7">
               <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-ink sm:text-[1.9rem]">
-                Office interiors
+                Office interior design
               </h3>
               <p className="mt-4 max-w-xl text-[1rem] leading-[1.85] text-ink-soft">
                 Planned from the way your team works, then finished to the
@@ -462,7 +482,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
             <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
               <div className="lg:col-span-5">
                 <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-ink sm:text-[1.9rem]">
-                  Shop interiors
+                  Shop interior design
                 </h3>
                 <p className="mt-4 text-[1rem] leading-[1.85] text-ink-soft">
                   What you sell decides the plan. The same floor area needs a
@@ -507,7 +527,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
             />
             <div className="p-7 sm:p-10 lg:col-span-7 lg:p-14">
               <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-white sm:text-[1.9rem]">
-                Showroom interiors
+                Showroom interior design
               </h3>
               <p className="mt-4 max-w-xl text-[1rem] leading-[1.85] text-white/80">
                 A showroom should make your product the best-looking thing in the
@@ -520,7 +540,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
           <div id="restaurants" className="mt-20 grid scroll-mt-28 items-start gap-8 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-7">
               <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-ink sm:text-[1.9rem]">
-                Restaurant, café and bar interiors
+                Restaurant, café and bar interior design
               </h3>
               <p className="mt-4 max-w-xl text-[1rem] leading-[1.85] text-ink-soft">
                 Whether it is a family restaurant, a small café or a pub, the
@@ -540,6 +560,15 @@ export default function CommercialInteriorDesignerKolkataPage() {
               />
             </div>
           </div>
+
+          <ul className="mt-8 grid gap-x-10 md:grid-cols-3">
+            {RESTAURANT_TYPES.map(({ title, text }) => (
+              <li key={title} className="border-t border-line-strong py-6">
+                <h4 className="font-display text-[1.08rem] font-semibold text-ink">{title}</h4>
+                <p className="mt-2 text-[0.92rem] leading-[1.8] text-ink-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
 
           <p className="mt-6 text-[0.85rem] text-ink-muted">
             Photographs on this page are design inspiration.

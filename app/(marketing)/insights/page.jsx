@@ -7,9 +7,9 @@ import PageCTAButton from "../../../components/PageCTAButton";
 import SectionLink from "../../../components/SectionLink";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Interior Design Insights | Avaya Udyog, Kolkata";
+const TITLE = "Interior Design Guides for Kolkata Homes | Avaya Udyog";
 const DESCRIPTION =
-  "Practical guidance on interiors in Kolkata — materials, consultations and renovation — written from 35+ years of working on homes and commercial spaces in the city.";
+  "Clear guides to interior design in Kolkata: costs, quotations, materials, kitchens and renovation, from a studio with 35+ years of experience.";
 const OG_IMAGE = `${SITE_URL}/hero/exterior.webp`;
 const PAGE_URL = `${SITE_URL}/insights`;
 
@@ -39,9 +39,9 @@ export default function InsightsPage() {
           <div className="max-w-3xl">
             <span className="eyebrow">Insights</span>
             <h1 className="display mt-6 text-[2.5rem] leading-[1.06] text-ink sm:text-5xl">
-              What we have learned
+              Interior design guides{" "}
               <br />
-              <span className="accent text-sage-600">worth writing down.</span>
+              <span className="accent text-sage-600">for Kolkata homes.</span>
             </h1>
             <p className="mt-7 text-[1.04rem] leading-[1.85] text-ink-soft">
               Practical guidance on the decisions that actually shape an interiors
