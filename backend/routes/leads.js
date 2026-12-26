@@ -2,6 +2,7 @@ const express = require("express");
 const Joi = require("joi");
 const { query } = require("../lib/db");
 const { requireAuth, requirePermission } = require("../middleware/auth");
+const { sendEnquiryEmail } = require("../lib/enquiryEmail");
 
 const router = express.Router();
 
@@ -81,7 +82,9 @@ router.post("/enquiries", async (req, res, next) => {
     });
     if (error) return res.status(400).json({ error: error.details[0].message });
 
-    const result = await query(
+    let result;
+    try {
+      result = await query(
       `INSERT INTO leads (
          name, phone, email, city, address, message, project_type, source, stage,
          utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, landing_page, referrer
@@ -95,9 +98,23 @@ router.post("/enquiries", async (req, res, next) => {
         value.utm_content || null, value.utm_term || null, value.gclid || null,
         value.landing_page || null, value.referrer || null,
       ],
-    );
+      );
+    } catch (dbError) {
+      // The database is the usual home for an enquiry, not the only one. If it
+      // is down, email the enquiry instead: once that email is accepted, the
+      // business really does have it, so telling the visitor "received" is
+      // true. If the email fails too (or is not set up), fall through to the
+      // error so the visitor is told to call or use WhatsApp.
+      const emailed = await sendEnquiryEmail(value, { savedToCrm: false });
+      if (!emailed) throw dbError;
+      console.error("Enquiry emailed but NOT saved to the CRM:", dbError.code || "", dbError.message);
+      return res.status(202).json({ received: true });
+    }
 
     res.status(201).json(result.rows[0]);
+    // After the response on purpose: the enquiry is already safe, so the
+    // visitor should not wait on the mail provider. Never rejects.
+    sendEnquiryEmail(value, { savedToCrm: true });
   } catch (err) {
     next(err);
   }

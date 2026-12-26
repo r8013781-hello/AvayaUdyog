@@ -5,6 +5,7 @@ import useReveal from "../hooks/useReveal";
 import { handleImageError } from "../lib/imageFallback";
 import { imageSize } from "../lib/imageDimensions";
 import { useContactModal } from "./ContactModalProvider";
+import { responsive } from "../lib/responsiveImage";
 
 const PRINCIPLES = [
   {
@@ -34,6 +35,7 @@ export default function About() {
       <div className="absolute inset-0" aria-hidden="true">
         <img
           src="/about/living-space.webp"
+          {...responsive("/about/living-space.webp")}
           {...imageSize("/about/living-space.webp")}
           alt=""
           loading="lazy"

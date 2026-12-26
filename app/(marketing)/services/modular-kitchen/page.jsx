@@ -5,11 +5,12 @@ import { serviceSchema, webPageSchema, faqSchema } from "../../../../lib/schema"
 import PageCTAButton from "../../../../components/PageCTAButton";
 import SectionLink from "../../../../components/SectionLink";
 import { imageSize } from "../../../../lib/imageDimensions";
+import { responsive } from "../../../../lib/responsiveImage";
 
 const SITE_URL = "https://avayaudyog.com";
 const TITLE = "Modular Kitchen Design in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "How a modular kitchen is actually planned, built and fitted — layouts, carcass and shutter materials, hardware and finishes — from a Kolkata studio with 35+ years in interiors.";
+  "Modular kitchen design in Kolkata: layouts, materials, hardware and finishes, planned and fitted by a studio with 35+ years in interiors.";
 const OG_IMAGE = `${SITE_URL}/gallery/renders/kitchen/kitchen-render-01.jpg`;
 const PAGE_URL = `${SITE_URL}/services/modular-kitchen`;
 
@@ -166,6 +167,7 @@ export default function ModularKitchenPage() {
         <div className="absolute inset-0" aria-hidden="true">
           <img
             src="/gallery/renders/kitchen/kitchen-render-01.jpg"
+            {...responsive("/gallery/renders/kitchen/kitchen-render-01.jpg")}
             {...imageSize("/gallery/renders/kitchen/kitchen-render-01.jpg")}
             alt=""
             loading="eager"
@@ -187,12 +189,11 @@ export default function ModularKitchenPage() {
 
           <div className="mt-10 max-w-2xl">
             <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">
-              Modular Kitchen Design in Kolkata
+              Planned, Built &amp; Fitted
             </span>
             <h1 className="display mt-6 text-[2.5rem] leading-[1.06] text-white sm:text-5xl">
-              A kitchen is planned
-              <br />
-              <span className="accent text-gold-light">around how you cook.</span>
+              Modular kitchen design in Kolkata,{" "}
+              <span className="accent text-gold-light">planned around how you cook.</span>
             </h1>
             <p className="mt-7 text-[1.04rem] leading-[1.85] text-white/80">
               Most kitchen disappointments are layout decisions, not finish decisions.

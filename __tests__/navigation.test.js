@@ -81,7 +81,7 @@ describe("navigation lists", () => {
   });
 
   /**
-   * The header is deliberately four items (see the comment on NAV_LINKS).
+   * The header is capped at five items (see the comment on NAV_LINKS).
    *
    * Two failure modes worth catching, and they pull in opposite directions:
    *
@@ -92,7 +92,7 @@ describe("navigation lists", () => {
    *
    *   2. Orphaning. Trimming the header is only safe because the footer
    *      carries the removed destinations on every page. If someone later
-   *      tidies the footer, Process / Founder / Insights / FAQ would lose
+   *      tidies the footer, Process / Founder / FAQ would lose
    *      their sitewide internal link and quietly drop out of the crawlable
    *      structure — with nothing visibly broken to notice.
    */
@@ -103,7 +103,7 @@ describe("navigation lists", () => {
 
   it("still reaches every destination the header dropped", () => {
     // Removed from the navbar, and each must keep a link somewhere sitewide.
-    const DROPPED = ["/#how-we-work", "/#founder", "/insights", "/#faq"];
+    const DROPPED = ["/#how-we-work", "/#founder", "/#faq"];
     const footer = source("components/Footer.jsx");
     const navbar = source("components/Navbar.jsx");
 
@@ -117,17 +117,28 @@ describe("navigation lists", () => {
     });
   });
 
-  it("keeps the phone number and the employee login in the header", () => {
+  it("keeps the phone number and the enquiry button in the header", () => {
     // Neither is in NAV_LINKS — they are rendered separately, so a change to
-    // the link list can silently take them with it. Login opens a popup
-    // (see components/LoginModalProvider.jsx) rather than linking straight
-    // to /portal, so there is no login page to navigate to anymore.
+    // the link list can silently take them with it. Both the desktop bar and
+    // the mobile sheet must have them.
     const navbar = source("components/Navbar.jsx");
-    expect(navbar).toMatch(/href="tel:\+917980640714"/);
-    expect(navbar).toMatch(/useLoginModal/);
-    // Present in both the desktop bar and the mobile sheet.
-    expect(navbar.match(/openLoginModal\(\)/g) || []).toHaveLength(2);
     expect(navbar.match(/href="tel:\+917980640714"/g) || []).toHaveLength(2);
+    expect(navbar.match(/openContactModal\("/g) || []).toHaveLength(2);
+  });
+
+  it("keeps staff login in the footer, not the header", () => {
+    expect(source("components/Navbar.jsx")).not.toMatch(/useLoginModal/);
+    expect(source("components/Footer.jsx")).toMatch(/openLoginModal\(\)/);
+  });
+
+  it("links every service page from the header", () => {
+    const pages = linkList(source("components/Navbar.jsx"), "SERVICE_PAGES");
+    [
+      "residential-interior-design",
+      "commercial-interior-design",
+      "modular-kitchen",
+      "home-renovation",
+    ].forEach((slug) => expect(pages).toContain(`"/services/${slug}"`));
   });
 
   it("keeps an id for every section the chrome links to by anchor", () => {

@@ -6,10 +6,10 @@ import { webPageSchema, articleSchema } from "../../../../lib/schema";
 const SITE_URL = "https://avayaudyog.com";
 const insight = getInsight("materials-for-kolkata-climate");
 const PAGE_URL = `${SITE_URL}/insights/${insight.slug}`;
-const OG_IMAGE = `${SITE_URL}/hero/exterior.webp`;
+const OG_IMAGE = `${SITE_URL}${insight.image}`;
 
 export const metadata = {
-  title: `${insight.title} | Avaya Udyog`,
+  title: `${insight.seoTitle} | Avaya Udyog`,
   description: insight.description,
   alternates: { canonical: PAGE_URL },
   openGraph: { type: "article", siteName: "Avaya Udyog", title: insight.title, description: insight.description, url: PAGE_URL, images: [OG_IMAGE] },

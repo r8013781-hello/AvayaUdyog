@@ -13,16 +13,10 @@ const STATS = [
 
 export default function Hero() {
   const openContactModal = useContactModal();
-  const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const reducedMotionRef = useRef(false);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setLoaded(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   useEffect(() => {
     reducedMotionRef.current = window.matchMedia(
@@ -54,10 +48,9 @@ export default function Hero() {
   const scrollToGallery = () =>
     document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" });
 
-  const enter = (delay) => ({ transitionDelay: loaded ? delay : "0ms" });
-  const enterClass = `transition-all duration-1000 ease-smooth ${
-    loaded ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-  }`;
+  // Movement only, never opacity: the copy is readable in the very first paint
+  // instead of staying invisible until the page's JavaScript has loaded.
+  const enterClass = "animate-hero-rise";
 
   return (
     <section
@@ -72,19 +65,18 @@ export default function Hero() {
         {/* ---------- Copy, overlaid directly on the photograph ---------- */}
         <div className="flex flex-1 flex-col justify-center pb-10 pt-32 md:pt-36">
           <div className="max-w-2xl">
-            <div className={enterClass} style={enter("0ms")}>
+            <div className={enterClass}>
               <span
                 className="block h-px w-12 bg-gradient-to-r from-gold-light to-transparent"
                 aria-hidden="true"
               />
               <h1 className="mt-4 font-display text-[1.15rem] font-semibold leading-snug tracking-[0.02em] text-gold-light [text-shadow:0_2px_18px_rgba(0,0,0,0.5)] sm:text-[1.5rem] lg:text-[1.75rem]">
-                Luxury Interior Design &amp; Decoration
+                Luxury Interior Designer in Kolkata, Serving Clients Across India
               </h1>
             </div>
 
             <p
               className={`display mt-8 text-[2.6rem] text-white sm:text-[4.4rem] lg:text-[5rem] ${enterClass}`}
-              style={enter("90ms")}
             >
               Where every room
               <br />
@@ -92,8 +84,7 @@ export default function Hero() {
             </p>
 
             <p
-              className={`mt-7 max-w-prose2 text-[1.05rem] leading-[1.85] text-white/75 ${enterClass}`}
-              style={enter("180ms")}
+              className={`mt-7 max-w-prose2 text-[1.05rem] leading-[1.85] text-white/90 ${enterClass}`}
             >
               For over three decades,{" "}
               <span className="font-semibold text-white">Avaya Udyog</span> has
@@ -104,7 +95,6 @@ export default function Hero() {
 
             <div
               className={`mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5 ${enterClass}`}
-              style={enter("270ms")}
             >
               <button
                 onClick={() => openContactModal("hero_cta")}
@@ -127,7 +117,6 @@ export default function Hero() {
             {/* Stats */}
             <div
               className={`mt-12 max-w-lg ${enterClass}`}
-              style={enter("400ms")}
             >
               <div className="h-px w-full bg-gradient-to-r from-transparent via-gold-light/70 to-transparent" />
               <dl className="compact-stats grid grid-cols-3 gap-3 pt-7 sm:gap-4">

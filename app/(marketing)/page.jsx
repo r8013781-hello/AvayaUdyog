@@ -40,17 +40,17 @@ export default function HomePage() {
       <Marquee />
       <About />
       <Services />
+      {/* The work itself, straight after what we do. It used to sit two-thirds
+          of the way down, past where many visitors stop scrolling. */}
+      <Gallery />
       {/* The rest of the range, plus routing by situation — merged here from
-          the /services hub. Sits immediately after the editorial services
-          blocks so the whole "what we do" answer is one continuous read. */}
+          the /services hub. */}
       <ServicesMore />
-      {/* Process sits between what we do and the work itself — capability,
-          then how it's delivered, then the result. */}
+      {/* How the work is delivered, once the visitor has seen it. */}
       <HowWeWork />
       {/* The client's half of the process, merged here from /process. Directly
           after HowWeWork, because it only makes sense against those stages. */}
       <YourPart />
-      <Gallery />
       <AboutCompany />
       {/* Merged from /about: why the studio works the way it does. After the
           founder, where it reads as substantiation rather than assertion. */}

@@ -25,6 +25,7 @@ const projectsRoutes = require("./routes/projects");
 const employeesRoutes = require("./routes/employees");
 const reviewsRoutes = require("./routes/reviews");
 const receiptsRoutes = require("./routes/receipts");
+const { query } = require("./lib/db");
 
 const app = express();
 
@@ -49,6 +50,9 @@ app.use("/api/enquiries", publicLimiter);
 // unauthenticated and reachable by anyone.
 app.use("/api/reviews/public", rateLimit({ windowMs: 15 * 60 * 1000, max: 600 }));
 app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }));
+// Unauthenticated and touches the database, so it gets a ceiling too — still
+// far above what an uptime monitor needs (one check a minute is 15).
+app.use("/api/health/db", rateLimit({ windowMs: 15 * 60 * 1000, max: 60 }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api", leadsRoutes);
@@ -60,7 +64,40 @@ app.use("/api/employees", employeesRoutes);
 app.use("/api/reviews", reviewsRoutes);
 app.use("/api/receipts", receiptsRoutes);
 
+// Is the server process up? Deliberately does not touch the database: the
+// website calls this to wake a sleeping instance, so it has to stay instant.
 app.get("/api/health", (req, res) => res.json({ ok: true }));
+
+// Can the server actually save an enquiry? /api/health answers "ok" with the
+// database completely down, and /api/reviews/public hides the failure behind
+// an empty list, so an outage can go unnoticed while enquiries are lost. Point
+// uptime monitoring HERE: 200 means the database answered, 503 means it did not.
+//
+// Reads the leads table rather than a bare SELECT 1, so a reachable database
+// with a missing schema also fails. No row data is returned, and the reason for
+// a failure goes to the server log only — never to the public response.
+//
+// Keep the host's own restart/deploy health check on /api/health. A database
+// outage is not fixed by restarting this process.
+const DB_CHECK_TIMEOUT_MS = 8000;
+app.get("/api/health/db", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  let timer;
+  try {
+    await Promise.race([
+      query("SELECT 1 FROM leads LIMIT 1"),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("timed out")), DB_CHECK_TIMEOUT_MS);
+      }),
+    ]);
+    res.json({ ok: true, database: "up" });
+  } catch (err) {
+    console.error("Database health check failed:", err.code || "", err.message);
+    res.status(503).json({ ok: false, database: "down" });
+  } finally {
+    clearTimeout(timer);
+  }
+});
 
 // Body too large / malformed JSON — thrown by express.json() before any route
 // runs. A client error, not a server fault, so answer 400 not 500.

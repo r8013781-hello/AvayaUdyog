@@ -16,11 +16,12 @@ import StatStrip from "../../../../components/StatStrip";
 import { serviceSchema, webPageSchema } from "../../../../lib/schema";
 import { imageSize } from "../../../../lib/imageDimensions";
 import SectionLink from "../../../../components/SectionLink";
+import { responsive } from "../../../../lib/responsiveImage";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Commercial Design & Decoration in Kolkata | Avaya Udyog";
+const TITLE = "Commercial Interior Designer in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Brand-first office and retail interiors in Kolkata by Avaya Udyog — designed to impress clients and keep teams inspired and productive. Book a consultation.";
+  "Commercial interior designer in Kolkata for offices and retail showrooms. 35+ years of experience, from brief and fit-out planning to handover.";
 const OG_IMAGE = `${SITE_URL}/services/s2-commercial.webp`;
 const PAGE_URL = `${SITE_URL}/services/commercial-interior-design`;
 
@@ -45,7 +46,7 @@ export const metadata = {
 };
 
 const service = serviceSchema({
-  name: "Commercial Design & Decoration",
+  name: "Commercial Interior Design",
   description:
     "Brand-first offices and retail environments designed to impress clients and keep teams inspired and productive.",
   url: PAGE_URL,
@@ -62,13 +63,13 @@ const SPACES = [
     title: "Offices",
     text: "Workspaces with natural light and a premium build finish, designed to keep teams productive and proud of where they work.",
     src: "/gallery/g6-1497366754035.webp",
-    alt: "Modern office workspace with natural light and a premium build finish",
+    alt: "Office corridor lined with black-framed glass partitions and pendant lights",
   },
   {
     title: "Retail Showrooms",
     text: "Product display and store layout built around a strong, consistent brand presence.",
     src: "/gallery/g7-1524758631624.webp",
-    alt: "Retail showroom interior with an elegant product display and strong brand presence",
+    alt: "Bright commercial lounge with grey and green armchairs, a modular sofa and an arched floor lamp",
   },
 ];
 
@@ -231,6 +232,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
         <div className="absolute inset-0" aria-hidden="true">
           <img
             src="/services/s2-commercial.webp"
+            {...responsive("/services/s2-commercial.webp")}
             {...imageSize("/services/s2-commercial.webp")}
             alt=""
             loading="eager"
@@ -247,7 +249,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
             items={[
               { name: "Home", path: "/" },
               {
-                name: "Commercial Design & Decoration",
+                name: "Commercial Interior Design",
                 path: "/services/commercial-interior-design",
               },
             ]}
@@ -255,11 +257,11 @@ export default function CommercialInteriorDesignerKolkataPage() {
 
           <div className="mt-10 max-w-2xl">
             <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">
-              Commercial Design & Decoration in Kolkata
+              Offices &amp; Retail
             </span>
             <h1 className="display mt-6 text-[2.6rem] text-white sm:text-5xl">
-              Workspaces built for{" "}
-              <span className="accent text-gold-light">the brand behind them.</span>
+              Commercial interior design in Kolkata,{" "}
+              <span className="accent text-gold-light">built for the brand behind it.</span>
             </h1>
             <p className="mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80">
               Avaya Udyog designs brand-first offices and retail
@@ -292,7 +294,8 @@ export default function CommercialInteriorDesignerKolkataPage() {
           <div className="text-center">
             <span className="eyebrow-center">What We Design</span>
             <h2 className="display mt-6 text-[2.2rem] text-ink sm:text-4xl">
-              Spaces people <span className="accent text-sage-600">work and gather in.</span>
+              Office and retail interiors people{" "}
+              <span className="accent text-sage-600">work and gather in.</span>
             </h2>
           </div>
 
@@ -301,6 +304,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
               <div key={space.title} className="card card-hover overflow-hidden">
                 <img
                   src={space.src}
+                  {...responsive(space.src, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")}
                   {...imageSize(space.src)}
                   alt={space.alt}
                   loading="lazy"

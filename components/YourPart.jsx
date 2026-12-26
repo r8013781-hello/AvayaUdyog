@@ -1,3 +1,6 @@
+import { Plus } from "lucide-react";
+import { responsive } from "../lib/responsiveImage";
+
 /**
  * What the client decides, stage by stage — merged onto the homepage from the
  * standalone /process page, which no longer exists.
@@ -67,6 +70,7 @@ export default function YourPart() {
       <div className="absolute inset-0" aria-hidden="true">
         <img
           src="/gallery/renders/dining-room/dining-room-render-01.jpg"
+          {...responsive("/gallery/renders/dining-room/dining-room-render-01.jpg")}
           alt=""
           loading="lazy"
           decoding="async"
@@ -91,13 +95,18 @@ export default function YourPart() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        {/* Collapsed by default, like the lists in ServicesMore and FAQ: four
+            short stage names to scan instead of four full cards. */}
+        <div className="mt-10 grid items-start gap-3 md:grid-cols-2 md:gap-5">
           {YOUR_DECISIONS.map(({ stage, yours, cost }) => (
-            <div
+            <details
               key={stage}
-              className="flex flex-col rounded-[1.5rem] border border-white/25 bg-white/10 p-7 shadow-lift backdrop-blur-xl transition-all hover:border-white/40 hover:bg-white/[0.15]"
+              className="group rounded-[1.5rem] border border-white/25 bg-white/10 px-6 py-5 shadow-lift backdrop-blur-xl transition-colors hover:border-white/40"
             >
-              <h3 className="font-display text-[1.15rem] font-semibold text-white">{stage}</h3>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                <h3 className="font-display text-[1.15rem] font-semibold text-white">{stage}</h3>
+                <Plus size={16} className="shrink-0 text-gold-light transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
+              </summary>
               <ul className="mt-4 space-y-2.5">
                 {yours.map((item) => (
                   <li key={item} className="flex gap-2.5 text-[0.92rem] leading-[1.75] text-white/75">
@@ -106,11 +115,11 @@ export default function YourPart() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-auto border-t border-white/20 pt-4 text-[0.84rem] leading-[1.7] text-white/75">
+              <p className="mt-5 border-t border-white/20 pt-4 text-[0.84rem] leading-[1.7] text-white/75">
                 <span className="font-semibold text-gold-light">Cost of changing it here:</span>{" "}
                 {cost}
               </p>
-            </div>
+            </details>
           ))}
         </div>
       </div>

@@ -5,48 +5,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SectionLink from "./SectionLink";
-import { Menu, X, Phone, ArrowUpRight } from "lucide-react";
+import { Menu, X, Phone, ArrowUpRight, ChevronDown } from "lucide-react";
 import { useContactModal } from "./ContactModalProvider";
-import { useLoginModal } from "./LoginModalProvider";
 import { trackPhoneClick } from "../lib/tracking";
 
 // Every entry is a real href. Section entries point at /#id so they work from
-// any route — previously they were scroll-only, which meant Home, Gallery,
-// Founder and FAQ did nothing at all on the sixteen non-homepage routes.
+// any route, not only the homepage.
 //
-// ── Deliberately four ──────────────────────────────────────────────────────
-// This list was eight (Home, About, Services, Process, Gallery, Founder,
-// Insights, FAQ). Eight small-caps items plus a phone number plus a Login
-// button is more than a header can carry legibly: at that density nothing is
-// emphasised, so the two things a visitor actually came to do — see the work,
-// and make contact — compete with six links of equal weight.
+// Five at most (__tests__/navigation.test.js enforces it): past that, nothing
+// in a header is emphasised. The four service pages hang off Services rather
+// than taking slots of their own — they are the pages that answer what people
+// search for, so they get a sitewide link from the header. Process, Founder
+// and FAQ are homepage sections and stay in the footer.
 //
-// What stays is the shortest set that still answers "who are you, what do you
-// do, show me, how do I reach you":
-//
-//   Home · About · Services · Gallery   + the phone number + Login
-//
-// Process, Founder, Insights and FAQ were removed from the HEADER, not from
-// the site. Every one of them keeps a link on every single page via
-// STUDIO_LINKS in components/Footer.jsx, so they lose no internal link equity
-// and stay one click from anywhere — checked by the "stays reachable" test in
-// __tests__/navigation.test.js, which is what stops this trim from quietly
-// orphaning a page later.
-//
-// They are also reachable from where they are actually relevant, which is
-// better placement than a permanent header slot: /process is linked from the
-// services hub and both service pages, /insights from the services hub and
-// every article, and #faq sits directly above the footer's enquiry form on
-// the homepage.
-//
-// Before adding an entry here, ask whether it belongs in the footer instead.
-// The header is the one place on the site where restraint is worth more than
-// completeness.
+// Staff login lives in the footer. It was the most prominent button here,
+// which spent the header's one call to action on employees, not customers.
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/#about", label: "About" },
   { href: "/#services", label: "Services" },
   { href: "/#gallery", label: "Gallery" },
+  { href: "/insights", label: "Insights" },
+];
+
+const SERVICE_PAGES = [
+  { href: "/services/residential-interior-design", label: "Residential Interiors" },
+  { href: "/services/commercial-interior-design", label: "Commercial Interiors" },
+  { href: "/services/modular-kitchen", label: "Modular Kitchens" },
+  { href: "/services/home-renovation", label: "Home Renovation" },
 ];
 
 // A hairline outline traced around the logo's own shapes, built from four
@@ -72,7 +58,7 @@ const OUTLINE_FILTER = [
 function Logo({ scrolled }) {
   return (
     <Image
-      src="/logo-lockup-dark-text.png"
+      src="/logo-lockup-dark-text.webp"
       alt="Avaya Udyog — Furniture & Interior Design & Decoration"
       height={80}
       width={364}
@@ -85,7 +71,6 @@ function Logo({ scrolled }) {
 
 export default function Navbar() {
   const openContactModal = useContactModal();
-  const openLoginModal = useLoginModal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState("hero");
@@ -95,6 +80,8 @@ export default function Navbar() {
   const isCurrent = (href) => {
     const [path, hash] = href.split("#");
     const target = path || "/";
+    if (href === "/#services" && pathname.startsWith("/services/")) return true;
+    if (href === "/insights") return pathname.startsWith("/insights");
     if (hash) return pathname === target && activeId === hash;
     return pathname === target;
   };
@@ -168,9 +155,10 @@ export default function Navbar() {
 
             {/* Desktop links — small caps, thin underline. */}
             <nav className="hidden items-center gap-1 lg:flex">
-              {NAV_LINKS.map((link) => {
+              {/* Home is left out here: the logo beside it already goes there. */}
+              {NAV_LINKS.filter((link) => link.href !== "/").map((link) => {
                 const isActive = isCurrent(link.href);
-                const className = `group relative px-3.5 py-2 text-[0.78rem] font-bold uppercase tracking-label transition-colors duration-300 ${
+                const className = `group relative whitespace-nowrap px-2.5 py-2 text-[0.78rem] xl:px-3.5 font-bold uppercase tracking-label transition-colors duration-300 ${
                   scrolled
                     ? isActive
                       ? "text-sage-700"
@@ -181,13 +169,13 @@ export default function Navbar() {
                 }`;
                 const underline = (
                   <span
-                    className={`absolute inset-x-3.5 bottom-0.5 h-px origin-left bg-gold-hair transition-transform duration-500 ease-smooth ${
+                    className={`absolute inset-x-2.5 bottom-0.5 xl:inset-x-3.5 h-px origin-left bg-gold-hair transition-transform duration-500 ease-smooth ${
                       isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
                 );
 
-                return (
+                const item = (
                   <SectionLink
                     key={link.href}
                     href={link.href}
@@ -195,8 +183,35 @@ export default function Navbar() {
                     aria-current={isActive ? "page" : undefined}
                   >
                     {link.label}
+                    {link.href === "/#services" && (
+                      <ChevronDown size={13} className="ml-1 inline-block" aria-hidden="true" />
+                    )}
                     {underline}
                   </SectionLink>
+                );
+                if (link.href !== "/#services") return item;
+
+                // Opens on hover and on keyboard focus, with no state to get
+                // stuck. pt-3 bridges the gap so the pointer can cross it.
+                return (
+                  <div key={link.href} className="group/menu relative flex">
+                    {item}
+                    <div className="invisible absolute left-0 top-full pt-3 opacity-0 transition-opacity duration-200 group-focus-within/menu:visible group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:opacity-100">
+                      <ul className="w-60 rounded-2xl border border-line bg-white p-2 shadow-float">
+                        {SERVICE_PAGES.map((page) => (
+                          <li key={page.href}>
+                            <Link
+                              href={page.href}
+                              aria-current={pathname === page.href ? "page" : undefined}
+                              className="block rounded-xl px-4 py-2.5 text-[0.9rem] font-semibold text-ink-soft transition-colors hover:bg-sage-50 hover:text-sage-700"
+                            >
+                              {page.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
                 );
               })}
             </nav>
@@ -204,8 +219,9 @@ export default function Navbar() {
             <div className="hidden items-center gap-3 lg:flex">
               <a
                 href="tel:+917980640714"
+                aria-label="Call +91 79806 40714"
                 onClick={() => trackPhoneClick("navbar")}
-                className={`group flex items-center gap-2.5 transition-colors ${
+                className={`group flex items-center gap-2.5 whitespace-nowrap transition-colors ${
                   scrolled
                     ? "text-ink-soft hover:text-sage-700"
                     : "text-white/85 hover:text-white"
@@ -220,17 +236,17 @@ export default function Navbar() {
                 >
                   <Phone size={13} />
                 </span>
-                <span className="text-[0.9rem] font-semibold tracking-tight">
+                <span className="hidden text-[0.9rem] font-semibold tracking-tight min-[1440px]:inline">
                   +91 79806 40714
                 </span>
               </a>
 
               <button
                 type="button"
-                onClick={() => openLoginModal()}
-                className="btn-primary group !px-6 !py-3"
+                onClick={() => openContactModal("navbar")}
+                className="btn-primary group whitespace-nowrap !px-6 !py-3"
               >
-                Login
+                Book a Consultation
                 <ArrowUpRight
                   size={14}
                   className="transition-transform duration-300 group-hover:translate-x-0.5"
@@ -264,7 +280,7 @@ export default function Navbar() {
       >
         <div className="flex items-center justify-between">
           <Image
-            src="/logo-lockup-dark-text.png"
+            src="/logo-lockup-dark-text.webp"
             alt="Avaya Udyog"
             height={80}
             width={364}
@@ -286,15 +302,31 @@ export default function Navbar() {
             const className =
               "flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left font-display text-lg font-medium text-ink transition-colors hover:bg-sage-50 hover:text-sage-700";
             return (
-              <SectionLink
-                key={link.href}
-                href={link.href}
-                onNavigate={() => setMobileMenuOpen(false)}
-                className={className}
-              >
-                {link.label}
-                <ArrowUpRight size={16} className="text-sage-300" />
-              </SectionLink>
+              <div key={link.href}>
+                <SectionLink
+                  href={link.href}
+                  onNavigate={() => setMobileMenuOpen(false)}
+                  className={className}
+                >
+                  {link.label}
+                  <ArrowUpRight size={16} className="text-sage-300" />
+                </SectionLink>
+                {link.href === "/#services" && (
+                  <ul className="mb-2 ml-4 border-l border-line pl-2">
+                    {SERVICE_PAGES.map((page) => (
+                      <li key={page.href}>
+                        <Link
+                          href={page.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="block rounded-xl px-4 py-2.5 text-[0.95rem] font-medium text-ink-soft transition-colors hover:bg-sage-50 hover:text-sage-700"
+                        >
+                          {page.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             );
           })}
         </nav>
@@ -309,17 +341,6 @@ export default function Navbar() {
             <span className="text-sm font-semibold">+91 79806 40714</span>
           </a>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setMobileMenuOpen(false);
-            openLoginModal();
-          }}
-          className="mt-5 flex w-full items-center justify-center rounded-full border border-line-strong bg-sage-50 px-4 py-3 text-[0.82rem] font-bold uppercase tracking-[0.12em] text-sage-800 transition-colors hover:border-sage-400 hover:bg-sage-100"
-        >
-          Login
-        </button>
 
         <button onClick={closeAndContact} className="btn-primary mt-5 w-full">
           Book a Consultation

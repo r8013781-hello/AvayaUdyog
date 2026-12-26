@@ -5,6 +5,7 @@ import useReveal from "../hooks/useReveal";
 import { handleImageError } from "../lib/imageFallback";
 import { imageSize } from "../lib/imageDimensions";
 import { useContactModal } from "./ContactModalProvider";
+import { responsive } from "../lib/responsiveImage";
 
 const STATS = [
   { value: "35+", label: "Years of experience" },
@@ -65,6 +66,7 @@ export default function AboutCompany() {
             <figure className="relative overflow-hidden rounded-[1.5rem] bg-sage-50 shadow-2xl ring-1 ring-black/5">
               <img
                 src="/BISWANATH.jpeg"
+                {...responsive("/BISWANATH.jpeg", "(min-width: 1024px) 40vw, 100vw")}
                 {...imageSize("/BISWANATH.jpeg")}
                 alt="Mr. Biswanath Adhikari, Founder & Director of Avaya Udyog"
                 className="h-[30rem] w-full object-cover object-top sm:h-[34rem]"

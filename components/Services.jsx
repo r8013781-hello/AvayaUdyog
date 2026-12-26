@@ -7,6 +7,7 @@ import useReveal from "../hooks/useReveal";
 import { handleImageError } from "../lib/imageFallback";
 import { imageSize } from "../lib/imageDimensions";
 import { useContactModal } from "./ContactModalProvider";
+import { responsive } from "../lib/responsiveImage";
 
 /* Editorial, alternating image/text blocks rather than an icon-grid of
    cards — the photography carries each service instead of a generic glyph. */
@@ -120,11 +121,12 @@ export default function Services() {
             <div
               key={title}
               id={id}
-              className="reveal relative isolate flex min-h-[24rem] scroll-mt-16 items-center overflow-hidden sm:min-h-[32rem] md:scroll-mt-20 lg:min-h-[44rem]"
+              className="reveal relative isolate flex min-h-[19rem] scroll-mt-16 items-center overflow-hidden sm:min-h-[28rem] md:scroll-mt-20 lg:min-h-[36rem]"
               data-reveal-delay={`${index * 0.08}s`}
             >
               <img
                 src={src}
+                {...responsive(src)}
                 {...imageSize(src)}
                 alt={alt}
                 loading="lazy"
@@ -134,6 +136,8 @@ export default function Services() {
               />
               {/* Scrim: opaque on the copy's side, sheer toward the photo's
                   open side — flipped left/right to match the alternation. */}
+              {/* Phones: the copy spans the full width, so shade all of it. */}
+              <div className="pointer-events-none absolute inset-0 -z-10 bg-sage-950/60 sm:hidden" />
               <div
                 className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r ${
                   reversed
@@ -142,7 +146,7 @@ export default function Services() {
                 }`}
               />
 
-              <div className="shell relative w-full py-14 lg:py-16">
+              <div className="shell relative w-full py-9 sm:py-14 lg:py-16">
                 <div
                   className={`flex w-full max-w-lg flex-col ${
                     reversed ? "sm:ml-auto items-start text-left" : "items-start text-left"

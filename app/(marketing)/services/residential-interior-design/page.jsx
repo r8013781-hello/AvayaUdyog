@@ -6,11 +6,12 @@ import StatStrip from "../../../../components/StatStrip";
 import { serviceSchema, webPageSchema, faqSchema } from "../../../../lib/schema";
 import { imageSize } from "../../../../lib/imageDimensions";
 import SectionLink from "../../../../components/SectionLink";
+import { responsive } from "../../../../lib/responsiveImage";
 
 const SITE_URL = "https://avayaudyog.com";
-const TITLE = "Residential Design & Decoration in Kolkata | Avaya Udyog";
+const TITLE = "Residential Interior Designer in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Warm, personalised home interiors in Kolkata — living rooms, bedrooms, kitchens and dining spaces designed by Avaya Udyog, led by Biswanath Adhikari.";
+  "Residential interior designer in Kolkata with 35+ years of experience. Living rooms, bedrooms, kitchens and full homes, from design to handover.";
 const OG_IMAGE = `${SITE_URL}/gallery/renders/living-room/living-room-render-01.jpg`;
 const PAGE_URL = `${SITE_URL}/services/residential-interior-design`;
 
@@ -35,7 +36,7 @@ export const metadata = {
 };
 
 const service = serviceSchema({
-  name: "Residential Design & Decoration",
+  name: "Residential Interior Design",
   description:
     "Warm, modern homes shaped around your lifestyle — thoughtful layouts, curated finishes, and elevated details.",
   url: PAGE_URL,
@@ -43,33 +44,33 @@ const service = serviceSchema({
 
 // Room types describe the studio's residential *capability*, which the
 // published "Residential Interiors" service copy supports. The images are
-// design-direction references, not completed-project photography — every
-// image under public/ is self-hosted stock (commit 054f46d), so alt text
-// describes the room rather than attributing it to a delivered project.
+// design-direction references, not completed-project photography — all four
+// are 3D renders, so alt text says so and describes what is actually pictured
+// rather than attributing the room to a delivered project.
 const ROOMS = [
   {
     title: "Living Rooms",
     text: "Layouts and finishes built for how a family actually gathers, not just how a room photographs.",
     src: "/gallery/renders/living-room/living-room-render-03.jpg",
-    alt: "Warm modern living room with curated finishes and layered warm lighting",
+    alt: "3D design of a warm neutral living room with arched wall panels, a cream sofa and cove lighting",
   },
   {
     title: "Bedrooms",
     text: "Calm, restful spaces in soft neutral tones, plush textures and warm wood finishes.",
     src: "/gallery/renders/bedroom/bedroom-render-01.jpg",
-    alt: "Calm bedroom interior with soft neutral tones and inviting natural light",
+    alt: "3D design of a bedroom in soft beige tones with arched wardrobe panels and an upholstered bed",
   },
   {
     title: "Kitchens",
     text: "Modular kitchens with minimalist cabinetry, planned around how you actually cook and host.",
     src: "/gallery/renders/kitchen/kitchen-render-01.jpg",
-    alt: "Open-plan modular kitchen with a wood island and minimalist cabinetry",
+    alt: "3D design of an L-shaped modular kitchen with aqua and white cabinets and a dark countertop",
   },
   {
     title: "Dining Spaces",
     text: "Refined dining rooms with statement lighting that anchor the rest of the home around them.",
     src: "/gallery/renders/dining-room/dining-room-render-01.jpg",
-    alt: "Refined dining room interior with statement pendant lighting and gold accents",
+    alt: "3D design of a six-seater dining room with ring pendant lights and a mirrored lattice wall",
   },
 ];
 
@@ -183,6 +184,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
         <div className="absolute inset-0" aria-hidden="true">
           <img
             src="/gallery/renders/living-room/living-room-render-01.jpg"
+            {...responsive("/gallery/renders/living-room/living-room-render-01.jpg")}
             {...imageSize("/gallery/renders/living-room/living-room-render-01.jpg")}
             alt=""
             loading="eager"
@@ -199,7 +201,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
             items={[
               { name: "Home", path: "/" },
               {
-                name: "Residential Design & Decoration",
+                name: "Residential Interior Design",
                 path: "/services/residential-interior-design",
               },
             ]}
@@ -207,11 +209,11 @@ export default function ResidentialInteriorDesignerKolkataPage() {
 
           <div className="mt-10 max-w-2xl">
             <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">
-              Residential Design & Decoration in Kolkata
+              Homes &amp; Apartments
             </span>
             <h1 className="display mt-6 text-[2.6rem] text-white sm:text-5xl">
-              Homes shaped around{" "}
-              <span className="accent text-gold-light">how you live.</span>
+              Residential interior design in Kolkata,{" "}
+              <span className="accent text-gold-light">shaped around how you live.</span>
             </h1>
             <p className="mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80">
               Avaya Udyog designs warm, modern homes across Kolkata — thoughtful
@@ -255,6 +257,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
               <div key={room.title} className="card card-hover overflow-hidden">
                 <img
                   src={room.src}
+                  {...responsive(room.src, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")}
                   {...imageSize(room.src)}
                   alt={room.alt}
                   loading="lazy"

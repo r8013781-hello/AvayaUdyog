@@ -5,8 +5,13 @@ const { getPool } = require("../lib/db");
 async function run() {
   const employeeCode = (process.env.ADMIN_EMPLOYEE_CODE || "RAHUL").toUpperCase();
   const name = process.env.ADMIN_NAME || "Rahul";
-  // Test-only default. Set ADMIN_PASSWORD to a strong secret before deployment.
-  const password = process.env.ADMIN_PASSWORD || "rahul";
+  // No default, deliberately. This repository is public, so any fallback here
+  // is a published super-admin password for whichever database it ran against.
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) {
+    console.error("Set ADMIN_PASSWORD to a long, unique password before running this script.");
+    process.exit(1);
+  }
 
   const passwordHash = await bcrypt.hash(password, 10);
   const pool = getPool();

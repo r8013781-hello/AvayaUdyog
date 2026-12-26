@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import SectionLink from "./SectionLink";
+import { useLoginModal } from "./LoginModalProvider";
 import {
   Mail,
   Phone,
@@ -69,6 +70,7 @@ const PROJECT_TYPES = ["Residential", "Renovation", "Modular Kitchen", "Commerci
 const submitter = createEnquirySubmitter({ submit: (formData) => api.submitEnquiry(formData) });
 
 export default function Footer() {
+  const openLoginModal = useLoginModal();
   const [formData, setFormData] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -173,7 +175,7 @@ export default function Footer() {
           {/* ---------- Brand + channels ---------- */}
           <div>
             <Image
-              src="/logo-lockup-dark-text.png"
+              src="/logo-lockup-dark-text.webp"
               alt="Avaya Udyog — Furniture & Interior Design & Decoration"
               height={80}
               width={364}
@@ -437,7 +439,8 @@ export default function Footer() {
         <FooterNav />
 
         {/* ---------- Bottom bar ---------- */}
-        <div className="border-t border-line py-8">
+        {/* Extra room on phones so the WhatsApp button never covers these links. */}
+        <div className="border-t border-line pb-28 pt-8 md:pb-8">
           <div className="flex flex-col items-center justify-between gap-5 md:flex-row">
             <div className="flex items-center gap-3.5">
               {/* A small heritage mark — not a certification, just a nod to "35 years". */}
@@ -467,6 +470,10 @@ export default function Footer() {
               <Link href="/terms" className="text-[0.8rem] font-medium text-ink-muted transition-colors hover:text-sage-700">
                 Terms of Service
               </Link>
+              <span className="h-1 w-1 rotate-45 bg-gold/60" aria-hidden="true" />
+              <button type="button" onClick={() => openLoginModal()} className="text-[0.8rem] font-medium text-ink-muted transition-colors hover:text-sage-700">
+                Staff Login
+              </button>
             </div>
           </div>
         </div>

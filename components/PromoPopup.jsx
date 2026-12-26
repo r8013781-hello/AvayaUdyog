@@ -6,15 +6,15 @@ import { createEnquirySubmitter } from "../lib/enquirySubmission";
 import { api, onSlowRequest, warmUpApi } from "../lib/api";
 import { trackEvent, trackConsultationSubmit, trackConsultationError } from "../lib/tracking";
 import { promoSlideFor } from "../lib/promoQuotes";
+import { imageAtLeast } from "../lib/responsiveImage";
 
 /**
- * Recurring promotional popup for the marketing site.
+ * One-time promotional popup for the marketing site.
  *
  * Behaviour, and the reasoning behind each guard:
  *
- *   • First appearance 45s after load, then every 45s — the interval the brief
- *     asked for — but capped at MAX_APPEARANCES per browser session so it can
- *     never become hostile.
+ *   • Appears once per browser session, 45s after load. It used to repeat up
+ *     to four times, which reads as pestering on a premium studio's site.
  *   • Never opens while another modal owns the screen (the contact drawer and
  *     the login dialog both lock <body> scroll — that's the signal we read),
  *     while the tab is hidden, or once the visitor has converted.
@@ -22,15 +22,15 @@ import { promoSlideFor } from "../lib/promoQuotes";
  *     backgrounded tab can't ambush the visitor with a stale popup.
  *   • A successful submit sets a session flag and the popup never appears
  *     again for that session.
- *   • Each appearance rotates to a different marketing headline + background
- *     photo (lib/promoQuotes.js), continuing across reloads.
+ *   • MAX_APPEARANCES is the one knob. Above 1, each appearance rotates to the
+ *     next headline + background photo (lib/promoQuotes.js).
  *
  * SSG-safe: every timer, storage read and DOM touch is inside an effect, so
  * the one build-time render in Node is a no-op.
  */
 
 const INTERVAL_MS = 45_000;
-const MAX_APPEARANCES = 4;
+const MAX_APPEARANCES = 1;
 const KEY_CONVERTED = "avaya_promo_converted";
 const KEY_APPEARANCES = "avaya_promo_appearances";
 
@@ -257,7 +257,7 @@ export default function PromoPopup() {
       <div className="promo-pop relative isolate w-full max-w-[27rem] overflow-hidden rounded-[2rem] text-white shadow-float ring-1 ring-white/10">
         <div
           className="absolute inset-0 -z-20 scale-105 bg-cover bg-center"
-          style={{ backgroundImage: `url(${background})` }}
+          style={{ backgroundImage: `url(${imageAtLeast(background, 800)})` }}
           aria-hidden="true"
         />
         <div

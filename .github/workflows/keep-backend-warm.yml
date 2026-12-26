@@ -1,19 +1,51 @@
 name: Keep backend warm
 
-# The Express backend runs on Render's free tier, which spins down after 15
-# minutes of no inbound traffic; the next request then pays a 30-60s cold
-# start. That delay used to land on a real visitor's enquiry submit (see
-# lib/api.js). Pinging the cheap health route often enough that the instance
-# never sees 15 idle minutes keeps it warm without touching the enquiry rate
-# limit (backend/server.js only throttles /api/enquiries).
+# Two jobs on two schedules:
+#
+#   ping      every 10 minutes. The Express backend runs on Render's free tier,
+#             which spins down after 15 minutes of no inbound traffic; the next
+#             request then pays a 30-60s cold start, which used to land on a
+#             real visitor's enquiry submit (see lib/api.js).
+#
+#   database  once an hour. /api/health answers "ok" even with the database
+#             down, so an outage can lose enquiries unnoticed. /api/health/db
+#             answers 503 in that case, which fails this job, and GitHub emails
+#             about failed scheduled runs. Hourly rather than every 10 minutes
+#             so an outage sends a readable number of emails. The query is also
+#             regular activity on the free Supabase project, which is paused
+#             when it sits idle.
+#
+# GitHub disables scheduled workflows in a public repository after 60 days
+# without repository activity. If that happens: Actions -> Keep backend warm ->
+# Enable workflow.
 on:
   schedule:
     - cron: "*/10 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch: {}
+
+# Only calls public URLs, so it needs no access to the repository.
+permissions: {}
 
 jobs:
   ping:
+    if: github.event.schedule != '7 * * * *'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Ping /api/health
         run: curl -fsS --max-time 55 https://avayaudyog.onrender.com/api/health
+
+  database:
+    if: github.event.schedule != '*/10 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # curl retries timeouts and 503s, so a cold start or a brief blip does
+      # not raise a false alarm; only a failure that persists fails the job.
+      - name: Check the database through /api/health/db
+        run: |
+          if ! curl -fsS --max-time 55 --retry 2 --retry-delay 20 https://avayaudyog.onrender.com/api/health/db; then
+            echo "::error::The database check failed. Website enquiries may not be saving. Check Supabase (is the project paused?), then the Render logs."
+            exit 1
+          fi

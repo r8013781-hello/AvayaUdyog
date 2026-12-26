@@ -20,13 +20,13 @@ import { INSIGHTS } from "../lib/insights";
 // changes.
 const LAST_MODIFIED = {
   // Absorbed the About, Process and Services-hub content.
-  home: "2026-08-24",
-  modularKitchen: "2026-08-23",
-  renovation: "2026-08-23",
+  home: "2026-12-26",
+  modularKitchen: "2026-12-26",
+  renovation: "2026-12-26",
   insights: "2026-08-23",
-  residential: "2026-08-23",
+  residential: "2026-12-26",
   // Gained the constraints / workflow / phasing / delivery sections.
-  commercial: "2026-08-24",
+  commercial: "2026-12-26",
   terms: "2026-08-23",
 };
 

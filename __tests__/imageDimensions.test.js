@@ -67,6 +67,8 @@ function intrinsicSize(relativePath) {
 /** Every content image in public/ — icons and the manifest are not content. */
 function contentImages(dir = PUBLIC, prefix = "") {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    // Generated phone-sized copies; covered by responsiveImage.test.js.
+    if (prefix === "" && entry.name === "r") return [];
     if (entry.isDirectory()) return contentImages(join(dir, entry.name), `${prefix}/${entry.name}`);
     if (!/\.(webp|jpe?g|png)$/i.test(entry.name)) return [];
     // favicons, touch icons and the PWA icons are chrome, never rendered as

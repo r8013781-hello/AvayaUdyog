@@ -5,11 +5,12 @@ import { serviceSchema, webPageSchema, faqSchema, imageObjectSchema } from "../.
 import PageCTAButton from "../../../../components/PageCTAButton";
 import SectionLink from "../../../../components/SectionLink";
 import { imageSize } from "../../../../lib/imageDimensions";
+import { responsive } from "../../../../lib/responsiveImage";
 
 const SITE_URL = "https://avayaudyog.com";
 const TITLE = "Home Renovation in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Renovating a home you already live in is a different job from fitting out an empty flat. How sequencing, older-building constraints and living through the work are handled — from a Kolkata studio with 35+ years in interiors.";
+  "Home renovation in Kolkata, planned around older buildings and the way you live. A studio with 35+ years in interiors handles design to handover.";
 const OG_IMAGE = `${SITE_URL}/gallery/site-work/fluted-panel-marine-plywood.jpg`;
 const PAGE_URL = `${SITE_URL}/services/home-renovation`;
 
@@ -119,6 +120,7 @@ export default function HomeRenovationPage() {
         <div className="absolute inset-0" aria-hidden="true">
           <img
             src="/gallery/site-work/fluted-panel-marine-plywood.jpg"
+            {...responsive("/gallery/site-work/fluted-panel-marine-plywood.jpg")}
             {...imageSize("/gallery/site-work/fluted-panel-marine-plywood.jpg")}
             alt=""
             loading="eager"
@@ -137,11 +139,11 @@ export default function HomeRenovationPage() {
 
           <div className="mt-10 max-w-2xl">
             <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">
-              Home Renovation in Kolkata
+              Flats &amp; Older Homes
             </span>
             <h1 className="display mt-6 text-[2.5rem] leading-[1.06] text-white sm:text-5xl">
-              Reworking a home
-              <br /><span className="accent text-gold-light">you already live in.</span>
+              Home renovation in Kolkata,{" "}
+              <span className="accent text-gold-light">for the home you already live in.</span>
             </h1>
             <p className="mt-7 text-[1.04rem] leading-[1.85] text-white/80">
               Renovation is not a fit-out with furniture in the way. It is a different job

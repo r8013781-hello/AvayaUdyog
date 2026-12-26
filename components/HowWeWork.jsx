@@ -3,6 +3,7 @@
 import { MessagesSquare, Ruler, HardHat, Sparkles, ArrowUpRight } from "lucide-react";
 import useReveal from "../hooks/useReveal";
 import { useContactModal } from "./ContactModalProvider";
+import { responsive } from "../lib/responsiveImage";
 
 /**
  * The four stages of a project, illustrated with one image per stage in an
@@ -106,15 +107,18 @@ export default function HowWeWork() {
           return (
             <div
               key={tag}
-              className="relative isolate flex min-h-[24rem] items-center overflow-hidden sm:min-h-[32rem] lg:min-h-[44rem]"
+              className="relative isolate flex items-center overflow-hidden sm:min-h-[26rem] lg:min-h-[32rem]"
             >
               <img
                 src={src}
+                {...responsive(src)}
                 alt={alt}
                 loading="lazy"
                 decoding="async"
                 className="absolute inset-0 -z-10 h-full w-full object-cover"
               />
+              {/* Phones: the copy spans the full width, so shade all of it. */}
+              <div className="pointer-events-none absolute inset-0 -z-10 bg-sage-950/60 sm:hidden" />
               <div
                 className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r ${
                   reversed
@@ -123,14 +127,14 @@ export default function HowWeWork() {
                 }`}
               />
 
-              <div className="shell relative w-full py-14 lg:py-16">
+              <div className="shell relative w-full py-9 sm:py-14 lg:py-16">
                 <div
                   className={`flex w-full max-w-lg flex-col items-start text-left ${
                     reversed ? "sm:ml-auto" : ""
                   }`}
                 >
                   <div className="flex items-center gap-4">
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 font-display text-[1.2rem] font-semibold text-white backdrop-blur-sm">
+                    <span className="flex h-11 w-11 shrink-0 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-white/30 bg-white/10 font-display text-[1rem] font-semibold text-white sm:text-[1.2rem] backdrop-blur-sm">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <div className="flex items-center gap-3">
@@ -141,10 +145,10 @@ export default function HowWeWork() {
                     </div>
                   </div>
 
-                  <h3 className="mt-6 font-display text-[1.8rem] font-semibold leading-tight text-white sm:text-[2.2rem]">
+                  <h3 className="mt-4 font-display text-[1.4rem] sm:mt-6 font-semibold leading-tight text-white sm:text-[2.2rem]">
                     {title}
                   </h3>
-                  <p className="mt-5 max-w-lg text-[1.05rem] leading-[1.8] text-white/80">
+                  <p className="mt-3 max-w-lg text-[0.96rem] leading-[1.7] sm:mt-5 sm:text-[1.05rem] sm:leading-[1.8] text-white/80">
                     {text}
                   </p>
                 </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, CookingPot, Hammer, Plus } from "lucide-react";
+import { responsive } from "../lib/responsiveImage";
 
 /**
  * The rest of the service range, plus routing by situation — merged onto the
@@ -114,6 +115,7 @@ export default function ServicesMore() {
       <div className="absolute inset-0" aria-hidden="true">
         <img
           src="/services/s1-residential.webp"
+          {...responsive("/services/s1-residential.webp")}
           alt=""
           loading="lazy"
           decoding="async"

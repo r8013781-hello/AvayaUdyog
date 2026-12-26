@@ -7,6 +7,7 @@ import { handleImageError } from "../lib/imageFallback";
 import { imageSize } from "../lib/imageDimensions";
 import { IMAGES } from "../lib/galleryImages";
 import { trackInstagramClick } from "../lib/tracking";
+import { responsive } from "../lib/responsiveImage";
 
 const FAVORITES_KEY = "gallery-favorites";
 const PAGE_SIZE = 6;
@@ -24,7 +25,11 @@ const CATEGORIES = [
    what made the grid look unbalanced rather than designed. A single hero
    tile at the top of each filtered set always reads as a deliberate choice. */
 const spanFor = (index) =>
-  index === 0 ? "sm:col-span-2 sm:row-span-2" : "";
+  index === 0
+    ? "col-span-2 h-72 sm:row-span-2 sm:h-auto"
+    : index === 5
+      ? "max-sm:col-span-2 h-48 sm:h-auto" // completes the last phone row
+      : "h-48 sm:h-auto";
 
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -133,7 +138,7 @@ export default function Gallery() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => { setActiveCategory(cat.id); setVisibleLimit(PAGE_SIZE); }}
-                  className={`rounded-full px-4 py-2.5 text-[0.8rem] font-bold uppercase tracking-label transition-all duration-300 ease-smooth sm:px-6 sm:text-[0.84rem] ${
+                  className={`rounded-full px-3.5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.08em] transition-all duration-300 ease-smooth sm:px-6 sm:text-[0.84rem] sm:tracking-label ${
                     isActive
                       ? "bg-sage-800 text-white shadow-soft"
                       : "text-ink-muted hover:bg-sage-50 hover:text-sage-700"
@@ -146,14 +151,14 @@ export default function Gallery() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:auto-rows-[19rem] sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 sm:auto-rows-[19rem] lg:grid-cols-3">
           {visibleImages.map((img, index) => {
             const isFavorite = favorites.includes(img.id);
             const isHero = index === 0;
             return (
               <figure
                 key={img.id}
-                className={`reveal group relative h-72 overflow-hidden rounded-[1.5rem] bg-sage-100 shadow-soft transition-all duration-500 ease-smooth hover:shadow-lift sm:h-auto ${spanFor(
+                className={`reveal group relative overflow-hidden rounded-[1.5rem] bg-sage-100 shadow-soft transition-all duration-500 ease-smooth hover:shadow-lift ${spanFor(
                   index,
                 )}`}
                 data-reveal-delay={`${(index % 3) * 0.08}s`}
@@ -166,6 +171,7 @@ export default function Gallery() {
                 >
                   <img
                     src={img.src}
+                    {...responsive(img.src, "(min-width: 1024px) 50vw, 100vw")}
                     {...imageSize(img.src)}
                     alt={img.alt}
                     loading="lazy"
@@ -179,12 +185,12 @@ export default function Gallery() {
                     <Maximize2 size={14} />
                   </span>
 
-                  <figcaption className="absolute inset-x-0 bottom-0 p-5">
-                    <span className="block text-[0.7rem] font-bold uppercase tracking-label text-gold-light">
+                  <figcaption className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <span className="hidden text-[0.7rem] font-bold uppercase tracking-label text-gold-light sm:block">
                       {img.meta}
                     </span>
                     <span
-                      className={`mt-2 block font-display font-semibold leading-tight text-white ${isHero ? "text-[1.5rem]" : "text-[1.2rem]"}`}
+                      className={`mt-2 block font-display font-semibold leading-tight text-white ${isHero ? "text-[1.5rem]" : "text-[1rem] sm:text-[1.2rem]"}`}
                     >
                       {img.title}
                     </span>
@@ -294,6 +300,7 @@ export default function Gallery() {
             <div className="relative overflow-hidden rounded-[1.5rem] border border-white/10">
               <img
                 src={active.src}
+                {...responsive(active.src)}
                 {...imageSize(active.src)}
                 alt={active.title}
                 decoding="async"
