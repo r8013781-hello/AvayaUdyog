@@ -24,7 +24,7 @@ import { COMMERCIAL_PROJECT } from "../../../../lib/projectTypes";
 const SITE_URL = "https://avayaudyog.com";
 const TITLE = "Office & Shop Interior Designers in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Office, shop and showroom interior designers in Kolkata with 35+ years of experience. Planning, design and turnkey fit-out for your business.";
+  "Office, shop, showroom and restaurant interior designers in Kolkata with 35+ years of experience. Planning, design and turnkey fit-out for your business.";
 const OG_IMAGE = `${SITE_URL}/commercial/office-workspace.webp`;
 const PAGE_URL = `${SITE_URL}/services/commercial-interior-design`;
 
@@ -49,15 +49,15 @@ export const metadata = {
 };
 
 const service = serviceSchema({
-  name: "Office, Shop and Showroom Interior Design",
+  name: "Office, Shop, Showroom and Restaurant Interior Design",
   description:
-    "Brand-first offices and retail environments designed to impress clients and keep teams inspired and productive.",
+    "Interior design and fit-out for offices, shops, showrooms, restaurants, cafés and bars, planned around how each business runs.",
   url: PAGE_URL,
 });
 
-// Only the two commercial types the studio's published service copy claims
-// (components/Services.jsx, lib/schema.js). Hotels, restaurants and cafes stay
-// off this page until the owner confirms real projects of that kind.
+// Offices, shops, showrooms, and restaurants, cafés and bars are offered at the
+// owner's request. The points are planning advice, not claims about completed
+// projects. Hotels, clinics and salons stay off until the owner asks for them.
 const OFFICE_POINTS = [
   {
     title: "Room for how you work",
@@ -125,6 +125,25 @@ const SHOP_TYPES = [
   },
 ];
 
+const RESTAURANT_POINTS = [
+  {
+    title: "Seating that suits the service",
+    text: "Table sizes and spacing set by how you serve, with clear routes for guests and staff.",
+  },
+  {
+    title: "Light for day and evening",
+    text: "Bright enough for lunch and warm enough for dinner, controlled separately so the room can change.",
+  },
+  {
+    title: "A counter or bar that works",
+    text: "Height, storage, sinks and power planned around the people serving behind it.",
+  },
+  {
+    title: "Kitchen, sound and air",
+    text: "Extraction, noise and cooling settled with the layout, so the dining area stays comfortable when it is full.",
+  },
+];
+
 const BRIEF_ITEMS = [
   "The type of business and what you sell or do there",
   "The city, and the area in square feet",
@@ -137,7 +156,8 @@ const BRIEF_ITEMS = [
 // them with the studio's own projects as soon as there are photos to use.
 const OFFICE_IMAGE = "/commercial/office-boardroom.webp";
 const SHOP_IMAGE = "/commercial/shop-wooden-cabinets.webp";
-const SHOWROOM_IMAGE = "/commercial/showroom-furniture.webp";
+const SHOWROOM_IMAGE = "/commercial/showroom-jewellery.webp";
+const RESTAURANT_IMAGE = "/commercial/restaurant-carved-wall.webp";
 
 const FAQS = [
   {
@@ -149,8 +169,8 @@ const FAQS = [
     a: "Both. We offer design consultation on its own, and turnkey execution where one studio manages the design, the site work and the finishing.",
   },
   {
-    q: "My business is not an office or a shop. Can I still enquire?",
-    a: "Yes. Tell us what you are planning, whether that is a clinic, a salon, a cafe or something else, and we will tell you straight away whether we are the right studio for it.",
+    q: "My business is something else. Can I still enquire?",
+    a: "Yes. Tell us what you are planning, whether that is a clinic, a salon or something different, and we will tell you straight away whether we are the right studio for it.",
   },
   {
     q: "Do you work outside Kolkata?",
@@ -361,7 +381,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
             items={[
               { name: "Home", path: "/" },
               {
-                name: "Offices, Shops & Showrooms",
+                name: "Commercial Interiors",
                 path: "/services/commercial-interior-design",
               },
             ]}
@@ -377,8 +397,8 @@ export default function CommercialInteriorDesignerKolkataPage() {
             </h1>
             <p className="mt-6 max-w-prose2 text-[1.02rem] leading-[1.85] text-white/80">
               A good workplace helps people do their best work. A good shop
-              helps customers choose. Avaya Udyog designs and fits out both,
-              with one studio responsible from the first plan to handover. We
+              helps customers choose. A good restaurant brings them back. Avaya
+              Udyog designs and fits out all three, with one studio responsible from the first plan to handover. We
               are based in Kolkata and work across India.
             </p>
 
@@ -409,8 +429,8 @@ export default function CommercialInteriorDesignerKolkataPage() {
           <div className="max-w-2xl">
             <span className="eyebrow">What We Design</span>
             <h2 className="display mt-6 text-[2.2rem] text-ink sm:text-4xl">
-              Offices, shops, showrooms.{" "}
-              <span className="accent text-sage-600">Three different jobs.</span>
+              Work, retail and dining.{" "}
+              <span className="accent text-sage-600">Each is a different job.</span>
             </h2>
           </div>
 
@@ -480,7 +500,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
               src={SHOWROOM_IMAGE}
               {...responsive(SHOWROOM_IMAGE, "(min-width: 1024px) 40vw, 100vw")}
               {...imageSize(SHOWROOM_IMAGE)}
-              alt="Furniture showroom with a lit bedroom setting and tall wardrobes"
+              alt="Jewellery showroom with lit glass display counters and wood-panelled walls"
               loading="lazy"
               decoding="async"
               className="aspect-[4/3] h-auto w-full object-cover lg:col-span-5 lg:aspect-auto lg:h-full"
@@ -494,6 +514,30 @@ export default function CommercialInteriorDesignerKolkataPage() {
                 room. Everything else supports it.
               </p>
               <PointList points={SHOWROOM_POINTS} dark />
+            </div>
+          </div>
+
+          <div id="restaurants" className="mt-20 grid scroll-mt-28 items-start gap-8 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-7">
+              <h3 className="font-display text-[1.6rem] font-semibold leading-tight text-ink sm:text-[1.9rem]">
+                Restaurant, café and bar interiors
+              </h3>
+              <p className="mt-4 max-w-xl text-[1rem] leading-[1.85] text-ink-soft">
+                Whether it is a family restaurant, a small café or a pub, the
+                room should feel right to guests and run smoothly for your staff.
+              </p>
+              <PointList points={RESTAURANT_POINTS} />
+            </div>
+            <div className="order-first overflow-hidden rounded-[1.5rem] shadow-lift lg:order-none lg:col-span-5">
+              <img
+                src={RESTAURANT_IMAGE}
+                {...responsive(RESTAURANT_IMAGE, "(min-width: 1024px) 40vw, 100vw")}
+                {...imageSize(RESTAURANT_IMAGE)}
+                alt="Restaurant with a carved lotus wall, cane-backed chairs and woven lamps"
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] h-auto w-full object-cover lg:aspect-[4/5]"
+              />
             </div>
           </div>
 
@@ -711,7 +755,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
         <div className="shell relative">
           <div className="relative overflow-hidden rounded-[2rem] bg-sage-900 px-8 py-12 text-center shadow-lift md:px-10">
             <h2 className="display text-[2rem] text-white sm:text-[2.4rem]">
-              Planning an office, shop or showroom?
+              Planning an office, shop or restaurant?
             </h2>
             <p className="mx-auto mt-3 max-w-md text-[0.94rem] leading-[1.8] text-sage-100/75">
               Share your project with us and receive a personalised

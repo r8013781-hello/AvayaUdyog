@@ -31,7 +31,7 @@ const NAV_LINKS = [
 const SERVICE_PAGES = [
   { href: "/services/residential-interior-design", label: "Residential Interiors" },
   { href: "/services/luxury-home-interiors", label: "Luxury Homes" },
-  { href: "/services/commercial-interior-design", label: "Offices, Shops & Showrooms" },
+  { href: "/services/commercial-interior-design", label: "Commercial Interiors" },
   { href: "/services/modular-kitchen", label: "Modular Kitchens" },
   { href: "/services/home-renovation", label: "Home Renovation" },
 ];

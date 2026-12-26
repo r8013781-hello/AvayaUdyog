@@ -513,7 +513,7 @@ export default function ResidentialInteriorDesignerKolkataPage() {
             className="card card-hover group flex items-center justify-between gap-4 p-6"
           >
             <span className="font-display text-[1.05rem] font-semibold text-ink">
-              Need an office, shop or showroom designed?
+              Need an office, shop or restaurant designed?
             </span>
             <ArrowUpRight
               size={16}

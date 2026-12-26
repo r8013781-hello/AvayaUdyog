@@ -72,7 +72,7 @@ export default function Services() {
             </h2>
           </div>
           <p className="max-w-xs text-[0.94rem] leading-[1.8] text-ink-muted md:pb-2">
-            Homes, offices, shops and showrooms, all held to the same promise:
+            Homes, offices, shops and restaurants, all held to the same promise:
             real care and an uncompromising eye for detail.{" "}
             <SectionLink
               href="/#which-service"

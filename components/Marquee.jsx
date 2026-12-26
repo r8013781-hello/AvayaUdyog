@@ -9,6 +9,7 @@ const ITEMS = [
   "Residential Interiors",
   "Office Interiors",
   "Shop & Showroom Interiors",
+  "Restaurant & Café Interiors",
   "Design Consultation",
   "Turnkey Execution",
   "Bespoke Furniture",

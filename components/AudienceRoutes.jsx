@@ -43,10 +43,10 @@ const HOME_SPACES = [
 ];
 
 /**
- * Offices and retail are the commercial work the studio publishes as a service.
- * Clinics, salons, restaurants and hotels are not listed until the owner
- * confirms real projects of that kind. The photographs are stock, so they are
- * labelled as design inspiration.
+ * The commercial work the studio offers. Restaurants, cafés, bars and pubs were
+ * added at the owner's request; clinics, salons and hotels are not listed until
+ * the owner asks for them. The pictures are stock, so they are labelled as
+ * design inspiration.
  */
 const COMMERCIAL_PAGE = "/services/commercial-interior-design";
 const BUSINESS_SPACES = [
@@ -67,9 +67,16 @@ const BUSINESS_SPACES = [
   {
     title: "Showrooms",
     href: `${COMMERCIAL_PAGE}#showrooms`,
-    src: "/commercial/showroom-furniture.webp",
-    alt: "Furniture showroom with a lit bedroom setting",
+    src: "/commercial/showroom-jewellery.webp",
+    alt: "Jewellery showroom with lit glass display counters and wood-panelled walls",
     text: "Display, lighting and movement arranged so the product gets the attention and the customer has room to decide.",
+  },
+  {
+    title: "Restaurants",
+    href: `${COMMERCIAL_PAGE}#restaurants`,
+    src: "/commercial/restaurant-carved-wall.webp",
+    alt: "Restaurant with a carved lotus wall, cane-backed chairs and woven lamps",
+    text: "Cafés, bars and pubs too. Seating, light and service planned so guests want to stay.",
   },
 ];
 
@@ -186,9 +193,9 @@ export function ForBusiness() {
       eyebrow="For Your Business"
       title="Your space is doing business"
       accent="before you say a word."
-      intro="We design and fit out workplaces and retail spaces with one studio responsible from the first plan to handover, and the work planned around the day you need to open."
+      intro="We design and fit out workplaces, shops and restaurants with one studio responsible from the first plan to handover, and the work planned around the day you need to open."
       spaces={BUSINESS_SPACES}
-      columns="md:grid-cols-3"
+      columns="md:grid-cols-2 lg:grid-cols-4"
       note="Photographs are design inspiration."
       cta={{ label: "Discuss Your Business Space", source: "home_business_cta", projectType: COMMERCIAL_PROJECT }}
       more={{ label: "How a commercial project runs", href: `${COMMERCIAL_PAGE}#workflow` }}

@@ -534,7 +534,7 @@ const STUDIO_LINKS = [
 const SERVICE_LINKS = [
   { label: "Residential Interiors", href: "/services/residential-interior-design" },
   { label: "Luxury Homes", href: "/services/luxury-home-interiors" },
-  { label: "Offices, Shops & Showrooms", href: "/services/commercial-interior-design" },
+  { label: "Commercial Interiors", href: "/services/commercial-interior-design" },
   { label: "Modular Kitchens", href: "/services/modular-kitchen" },
   { label: "Renovation", href: "/services/home-renovation" },
   { label: "Design Consultation", href: "/#design-consultation" },

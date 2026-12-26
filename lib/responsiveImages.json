@@ -20,13 +20,19 @@
     1200,
     1600
   ],
+  "/commercial/restaurant-carved-wall.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
   "/commercial/shop-wooden-cabinets.webp": [
     480,
     800,
     1200,
     1600
   ],
-  "/commercial/showroom-furniture.webp": [
+  "/commercial/showroom-jewellery.webp": [
     480,
     800,
     1200,
@@ -158,7 +164,25 @@
     1200,
     1400
   ],
+  "/hero/garden-bedroom.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
   "/hero/living.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/hero/office-lounge.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/hero/sunlit-lounge.webp": [
     480,
     800,
     1200,
