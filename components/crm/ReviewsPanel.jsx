@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { api } from "../../lib/crm/api";
 import { useToast, useConfirm } from "../../lib/crm/notifications";
+import { needsReply, personalReplyReason } from "../../lib/crm/reviewReplies";
+import ReviewReply from "./ReviewReply";
 
 /**
  * Google review moderation. Super-admin only — the server enforces that on
@@ -175,7 +177,14 @@ export default function ReviewsPanel() {
     load();
   };
 
-  const visible = filter === "all" ? reviews : reviews.filter((r) => r.displayStatus === filter);
+  const unanswered = reviews.filter(needsReply);
+  const personal = unanswered.filter(personalReplyReason).length;
+  const visible =
+    filter === "all"
+      ? reviews
+      : filter === "unanswered"
+        ? unanswered
+        : reviews.filter((r) => r.displayStatus === filter);
   const approvedCount = reviews.filter((r) => r.displayStatus === "approved").length;
 
   return (
@@ -183,11 +192,11 @@ export default function ReviewsPanel() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="font-display text-3xl">Google reviews</h2>
-          <p className="mt-1 text-sm text-ink-muted">
-            Choose which reviews appear on the public website. Nothing is shown until you approve it.
+          <p className="mt-1 max-w-xl text-sm text-ink-muted">
+            Choose which reviews appear on the website, and reply to them on Google. Nothing is shown or posted until you click.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             onClick={() => setShowManualForm(true)}
             className="rounded-full border border-line-strong px-4 py-2 text-xs font-bold text-sage-700 transition hover:border-sage-400"
@@ -244,12 +253,27 @@ export default function ReviewsPanel() {
         </div>
       )}
 
+      {personal > 0 && (
+        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold-soft/70 p-4 text-sm leading-6 text-ink-soft">
+          <AlertTriangle size={17} className="mt-0.5 shrink-0 text-gold-deep" />
+          <p>
+            {personal === 1
+              ? "1 review needs a reply written by you."
+              : `${personal} reviews need a reply written by you.`}{" "}
+            {personal === 1 ? "It has" : "They have"} a low rating or may mention a problem.
+          </p>
+        </div>
+      )}
+
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {[
           ["all", `All (${reviews.length})`],
           ["pending", `Awaiting review (${pending.length})`],
           ["approved", `Live on website (${approvedCount})`],
           ["hidden", "Hidden"],
+          ...(unanswered.length || filter === "unanswered"
+            ? [["unanswered", `Needs a reply (${unanswered.length})`]]
+            : []),
         ].map(([id, label]) => (
           <button
             key={id}
@@ -312,6 +336,18 @@ export default function ReviewsPanel() {
                 <p className="mt-4 flex-1 text-sm leading-6 text-ink-soft">
                   {review.text || <span className="italic text-ink-faint">No comment left.</span>}
                 </p>
+
+                {review.source === "google" && (
+                  <ReviewReply
+                    // A reply that changed on Google starts the box afresh.
+                    key={review.replyText || "none"}
+                    review={review}
+                    connected={google.configured}
+                    onReplied={(updated) =>
+                      setReviews((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
+                    }
+                  />
+                )}
 
                 <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                   <span className="text-xs text-ink-muted">

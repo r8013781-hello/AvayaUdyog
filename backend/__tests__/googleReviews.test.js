@@ -64,7 +64,19 @@ describe("googleReviews", () => {
         text: "Lovely",
         reviewUrl: null,
         reviewedAt: "2024-02-01T00:00:00Z", // createTime, not updateTime
+        replyText: null,
+        repliedAt: null,
       });
+    });
+
+    it("keeps our reply apart from the customer's words", () => {
+      const row = googleReviews.toRow({
+        reviewId: "abc",
+        starRating: "FIVE",
+        comment: "Lovely",
+        reviewReply: { comment: "Thank you", updateTime: "2024-03-01T00:00:00Z" },
+      });
+      expect(row).toMatchObject({ text: "Lovely", replyText: "Thank you", repliedAt: "2024-03-01T00:00:00Z" });
     });
 
     it("keeps the customer's own words, not Google's translation", () => {
@@ -78,6 +90,40 @@ describe("googleReviews", () => {
       expect(row.authorName).toBe("Google user");
       expect(row.authorPhotoUrl).toBeNull();
       expect(row.text).toBeNull();
+    });
+  });
+
+  describe("postReply", () => {
+    const tokenOk = () => okJson({ access_token: "at" });
+
+    it("sends the reply to that one review", async () => {
+      global.fetch = jest.fn().mockResolvedValueOnce(tokenOk()).mockResolvedValueOnce(okJson({}));
+      await googleReviews.postReply("a/b", "Thank you");
+
+      const [url, options] = global.fetch.mock.calls[1];
+      expect(url).toBe("https://mybusiness.googleapis.com/v4/accounts/111/locations/222/reviews/a%2Fb/reply");
+      expect(options).toMatchObject({ method: "PUT", body: JSON.stringify({ comment: "Thank you" }) });
+      expect(options.headers.Authorization).toBe("Bearer at");
+    });
+
+    it.each([
+      [403, "ACCESS_DENIED"],
+      [404, "NOT_FOUND"],
+      [429, "RATE_LIMITED"],
+      [500, "REQUEST_FAILED"],
+    ])("maps %i to %s", async (status, code) => {
+      global.fetch = jest.fn().mockResolvedValueOnce(tokenOk()).mockResolvedValueOnce(errText(status, "no"));
+      await expect(googleReviews.postReply("abc", "Hi")).rejects.toMatchObject({ code });
+    });
+
+    it("reports a dropped connection, and never calls Google when not set up", async () => {
+      global.fetch = jest.fn().mockResolvedValueOnce(tokenOk()).mockRejectedValueOnce(new Error("timeout"));
+      await expect(googleReviews.postReply("abc", "Hi")).rejects.toMatchObject({ code: "NETWORK" });
+
+      delete process.env.GOOGLE_REFRESH_TOKEN;
+      global.fetch = jest.fn();
+      await expect(googleReviews.postReply("abc", "Hi")).rejects.toMatchObject({ code: "NOT_CONFIGURED" });
+      expect(global.fetch).not.toHaveBeenCalled();
     });
   });
 

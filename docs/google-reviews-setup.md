@@ -130,6 +130,12 @@ marketing site testimonials section
   only the approved ones. Until the first sync it shows the dated figure in
   `lib/googleProfile.js`.
 - A review the customer deletes from Google leaves the website at the next sync.
+- **Replies** are posted from Portal → Reviews. A 4 or 5 star review comes with a
+  suggested thank-you (`lib/crm/reviewReplies.js`); a lower rating or a possible
+  complaint starts empty. Nothing is posted until a super admin clicks
+  **Post reply**. Google keeps one reply per review, so editing replaces it.
+- The replies need migration `015_add_review_replies.sql`. The server applies it
+  by itself at start-up if it is missing, so there is no manual step.
 - Re-syncing is safe: rows upsert on `(source, external_id)`. It refreshes the
   text/rating of an existing review and never flips an approved one back to
   pending or resurrects one that was hidden.
@@ -147,6 +153,7 @@ The CRM shows a specific message. What each means:
 | *rejected the saved sign-in* / *refresh token…revoked* | Run `npm run google:auth`, update `GOOGLE_REFRESH_TOKEN`. Refresh tokens die if unused for 6 months or after 7 days if the consent screen is still in Testing (Step 2). |
 | *rejected the OAuth client* | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` wrong. |
 | *access is not approved for this project yet* | Step 1 approval hasn't landed. Wait for the email. |
+| *could not find this review* | The customer deleted it. Sync again. |
 | *could not find that business location* | `GOOGLE_BUSINESS_ACCOUNT_ID` / `GOOGLE_BUSINESS_LOCATION_ID` wrong — re-run `--locations`. |
 | *rate-limiting the sync* | Wait a minute, click again. |
 

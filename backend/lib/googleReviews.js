@@ -1,5 +1,5 @@
 /**
- * Google Business Profile review ingestion.
+ * Google Business Profile reviews: reading them, and posting our replies.
  *
  * This is the ONLY place the system talks to Google. Reviews fetched here are
  * written to the `reviews` table as `pending` and stay invisible to the public
@@ -27,6 +27,8 @@ const REVIEWS_HOST = "https://mybusiness.googleapis.com/v4";
 
 // v4 caps pageSize at 50 for the reviews collection.
 const PAGE_SIZE = 50;
+
+const REPLY_TIMEOUT_MS = 20000;
 
 function config() {
   return {
@@ -80,6 +82,22 @@ async function readGoogleError(response) {
     /* not JSON — fall through */
   }
   return { message: raw.slice(0, 300) || response.statusText, status: null };
+}
+
+const CODE_BY_STATUS = {
+  401: "TOKEN_REVOKED",
+  403: "ACCESS_DENIED",
+  404: "NOT_FOUND",
+  429: "RATE_LIMITED",
+};
+
+/** Turns a non-2xx answer from Google into a tagged error. */
+async function requestError(response, what) {
+  const { message, status } = await readGoogleError(response);
+  return syncError(
+    `Google ${what} request failed (${response.status}${status ? ` ${status}` : ""}). ${message}`,
+    CODE_BY_STATUS[response.status] || "REQUEST_FAILED",
+  );
 }
 
 /** Exchange the long-lived refresh token for a short-lived access token. */
@@ -147,9 +165,11 @@ function toRow(review) {
     authorName: review.reviewer?.displayName || "Google user",
     authorPhotoUrl: review.reviewer?.profilePhotoUrl || null,
     rating,
-    // v4 nests the reply, if any, under review.reviewReply — we only ingest
-    // the customer's words, never the owner's response.
     text: originalText(review.comment),
+    // Kept apart from the customer's words, so the CRM knows what still needs
+    // an answer.
+    replyText: originalText(review.reviewReply?.comment),
+    repliedAt: review.reviewReply?.updateTime || null,
     // NOT review.name. That field is a resource path
     // ("accounts/{a}/locations/{l}/reviews/{r}"), not a URL — storing it here
     // produced a relative href that resolved to a broken path inside the CRM.
@@ -204,17 +224,7 @@ async function fetchReviews() {
     }
 
     if (!response.ok) {
-      const { message, status } = await readGoogleError(response);
-      const codeByStatus = {
-        401: "TOKEN_REVOKED",
-        403: "ACCESS_DENIED",
-        404: "NOT_FOUND",
-        429: "RATE_LIMITED",
-      };
-      throw syncError(
-        `Google reviews request failed (${response.status}${status ? ` ${status}` : ""}). ${message}`,
-        codeByStatus[response.status] || "REQUEST_FAILED",
-      );
+      throw await requestError(response, "reviews");
     }
 
     const data = await response.json();
@@ -231,4 +241,36 @@ async function fetchReviews() {
   return collected;
 }
 
-module.exports = { fetchReviews, isConfigured, missingConfig, toRow, toRating };
+/**
+ * Publishes our reply under one review. Google keeps a single reply per review,
+ * so sending again replaces it, which also makes a retry safe.
+ *
+ * Fails with the same codes as fetchReviews. NOT_FOUND here usually means the
+ * customer has deleted the review.
+ */
+async function postReply(externalId, comment) {
+  if (!isConfigured()) {
+    throw syncError("Google Business Profile is not configured.", "NOT_CONFIGURED", {
+      missing: missingConfig(),
+    });
+  }
+
+  const { accountId, locationId } = config();
+  const accessToken = await getAccessToken();
+  const url = `${REVIEWS_HOST}/accounts/${accountId}/locations/${locationId}/reviews/${encodeURIComponent(externalId)}/reply`;
+
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ comment }),
+      signal: AbortSignal.timeout(REPLY_TIMEOUT_MS),
+    });
+  } catch (err) {
+    throw syncError(`Could not reach Google to post the reply: ${err.message}`, "NETWORK");
+  }
+  if (!response.ok) throw await requestError(response, "reply");
+}
+
+module.exports = { fetchReviews, postReply, isConfigured, missingConfig, toRow, toRating };
