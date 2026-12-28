@@ -3,7 +3,7 @@
 import useGoogleRating from "../hooks/useGoogleRating";
 import { GOOGLE_PROFILE_URL } from "../lib/googleProfile";
 import { trackGoogleReviewClick } from "../lib/tracking";
-import { GoogleMark, Stars } from "./ReviewCard";
+import { GoogleMark, Stars } from "./ReviewParts";
 
 /**
  * The Google rating on one line, linked to the listing that proves it.

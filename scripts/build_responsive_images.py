@@ -32,6 +32,7 @@ SOURCES = [
     *sorted((ROOT / "app" / "(marketing)").rglob("page.jsx")),
     ROOT / "lib" / "galleryImages.js",
     ROOT / "lib" / "promoQuotes.js",
+    ROOT / "lib" / "insights.js",
 ]
 REFERENCE = re.compile(r'"(/[\w./-]+\.(?:webp|jpe?g))"')
 

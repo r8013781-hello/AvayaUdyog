@@ -110,11 +110,11 @@ describe("image dimension table", () => {
 
 describe("rendered images", () => {
   const SOURCES = [
-    "components/About.jsx",
     "components/AboutCompany.jsx",
+    "components/AudienceRoutes.jsx",
     "components/Gallery.jsx",
     "components/HeroSlideshow.jsx",
-    "components/Services.jsx",
+    "components/HowWeWork.jsx",
     "app/(marketing)/services/commercial-interior-design/page.jsx",
     "app/(marketing)/services/residential-interior-design/page.jsx",
   ].map((file) => ({ file, source: readFileSync(join(process.cwd(), file), "utf8") }));
@@ -175,10 +175,10 @@ describe("rendered images", () => {
 
   it("lazy-loads every gallery and secondary image", () => {
     const lazyRequired = [
-      "components/About.jsx",
       "components/AboutCompany.jsx",
-      "components/Services.jsx",
-    ];
+      "components/AudienceRoutes.jsx",
+      "components/HowWeWork.jsx",
+      ];
     lazyRequired.forEach((file) => {
       const { source } = SOURCES.find((s) => s.file === file);
       (source.match(/<img[\s\S]*?\/>/g) || []).forEach((img) => {

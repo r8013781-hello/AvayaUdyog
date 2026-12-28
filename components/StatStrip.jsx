@@ -13,7 +13,7 @@
 
 const STATS = [
   { value: "35+", label: "Years of experience" },
-  { value: "700+", label: "Spaces designed" },
+  { value: "700+", label: "Spaces delivered" },
   { value: "100%", label: "Client satisfaction" },
 ];
 

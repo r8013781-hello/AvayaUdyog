@@ -109,8 +109,8 @@ export default function ServicesMore() {
         <div className="max-w-2xl">
           <span className="eyebrow [&::before]:bg-gold-light/70 text-gold-light">Choosing</span>
           <h2 className="display mt-6 text-[2.2rem] text-white sm:text-4xl">
-            Start from the problem,{" "}
-            <span className="accent text-gold-light">not the service name.</span>
+            Start from the problem,
+            <span className="accent block text-gold-light">not the service name.</span>
           </h2>
           <p className="mt-6 text-[1rem] leading-[1.85] text-white/75">
             Most people arrive knowing what is wrong with their space and not which

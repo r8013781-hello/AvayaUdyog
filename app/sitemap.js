@@ -20,7 +20,7 @@ import { INSIGHTS } from "../lib/insights";
 // changes.
 const LAST_MODIFIED = {
   // Absorbed the About, Process and Services-hub content.
-  home: "2026-12-26",
+  home: "2026-12-28",
   modularKitchen: "2026-12-26",
   renovation: "2026-12-26",
   insights: "2026-12-26",
@@ -28,6 +28,8 @@ const LAST_MODIFIED = {
   luxury: "2026-12-26",
   // Gained the constraints / workflow / phasing / delivery sections.
   commercial: "2026-12-26",
+  freeQuote: "2026-12-28",
+  gallery: "2026-12-28",
   terms: "2026-08-23",
 };
 
@@ -40,6 +42,18 @@ export default function sitemap() {
       lastModified: LAST_MODIFIED.home,
       changeFrequency: "monthly",
       priority: 1.0,
+    },
+    {
+      url: `${SITE_URL}/gallery`,
+      lastModified: LAST_MODIFIED.gallery,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/free-quote`,
+      lastModified: LAST_MODIFIED.freeQuote,
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
     {
       url: `${SITE_URL}/services/modular-kitchen`,

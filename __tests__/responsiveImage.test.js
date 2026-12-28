@@ -35,6 +35,7 @@ describe("responsive images", () => {
     files.forEach((file) => {
       (readFileSync(join(ROOT, file), "utf8").match(/<img[\s\S]*?\/>/g) || []).forEach((img) => {
         if (img.includes("src={photoUrl}")) return; // a reviewer's photo, hosted by Google
+        if (file === "components/InstagramStrip.jsx") return; // our posts, hosted by Instagram
         expect(img, `${file} has an <img> without responsive()`).toMatch(/responsive\(/);
       });
     });

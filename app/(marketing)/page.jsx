@@ -1,11 +1,7 @@
 import Hero from "../../components/Hero";
-import Marquee from "../../components/Marquee";
-import About from "../../components/About";
+import WhyUs from "../../components/WhyUs";
 import Services from "../../components/Services";
 import HowWeWork from "../../components/HowWeWork";
-import ServicesMore from "../../components/ServicesMore";
-import YourPart from "../../components/YourPart";
-import Principles from "../../components/Principles";
 import Gallery from "../../components/Gallery";
 import AboutCompany from "../../components/AboutCompany";
 import Testimonials from "../../components/Testimonials";
@@ -48,29 +44,17 @@ export default function HomePage() {
           zero elsewhere. */}
 
       <Hero />
-      <Marquee />
-      <About />
+      <WhyUs />
       <Services />
-      {/* The work itself, soon after what we do. It used to sit two-thirds
-          of the way down, past where many visitors stop scrolling. */}
-      <Gallery />
-      {/* The rest of the range, plus routing by situation — merged here from
-          the /services hub. */}
-      <ServicesMore />
-      {/* How the work is delivered, once the visitor has seen it. */}
+      {/* Execution is the business, so it comes before the pictures. */}
       <HowWeWork />
-      {/* The client's half of the process, merged here from /process. Directly
-          after HowWeWork, because it only makes sense against those stages. */}
-      <YourPart />
-      <AboutCompany />
-      {/* Merged from /about: why the studio works the way it does. After the
-          founder, where it reads as substantiation rather than assertion. */}
-      <Principles />
+      <Gallery />
       <Testimonials />
+      <AboutCompany />
       {/* Objections last, immediately before the footer's enquiry form —
           answer the hesitation, then offer the way to act on it. */}
       <FAQ />
-      <GuideLinks slugs={HOME_GUIDES} className="bg-sage-50/50" />
+      <GuideLinks slugs={HOME_GUIDES} compact />
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger

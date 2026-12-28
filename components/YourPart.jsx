@@ -87,7 +87,7 @@ export default function YourPart() {
             What you decide, <span className="accent text-gold-light">and when.</span>
           </h2>
           <p className="mt-6 text-[1rem] leading-[1.85] text-white/75">
-            The four stages above are what we do. This is what is asked of you — worth
+            A project has four stages, and those are our part. This is what is asked of you — worth
             knowing before you start, because the cost of a decision depends almost
             entirely on which stage it is made in. Nearly every interiors project that
             runs over does so because a decision that belonged in one column was

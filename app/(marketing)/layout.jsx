@@ -2,6 +2,8 @@ import ContactModalProvider from "../../components/ContactModalProvider";
 import LoginModalProvider from "../../components/LoginModalProvider";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
+import QuoteDialog from "../../components/QuoteDialog";
+import QuickBar from "../../components/QuickBar";
 import WhatsappButton from "../../components/WhatsappButton";
 import PromoPopup from "../../components/PromoPopup";
 import Analytics from "../../components/Analytics";
@@ -11,7 +13,7 @@ import { localBusinessSchema, websiteSchema } from "../../lib/schema";
 const SITE_URL = "https://avayaudyog.com";
 const TITLE = "Interior Designers & Decorators in Kolkata | Avaya Udyog";
 const DESCRIPTION =
-  "Interior designers and decorators in Kolkata for homes, offices, shops and restaurants. 35+ years, 700+ spaces, one team from design to handover.";
+  "Interior designers and decorators in Kolkata for homes, offices, shops and restaurants. 35+ years, 700+ spaces, one team from design to execution and handover.";
 const OG_IMAGE = `${SITE_URL}/hero/exterior.webp`;
 
 // Title/description/canonical/OG/Twitter/JSON-LD — everything specific to
@@ -102,6 +104,8 @@ export default function MarketingLayout({ children }) {
           </main>
           <Footer />
           <WhatsappButton />
+          <QuickBar />
+          <QuoteDialog />
           <PromoPopup />
         </LoginModalProvider>
       </ContactModalProvider>

@@ -20,7 +20,7 @@ import { Syne, Manrope } from "next/font/google";
 export const syne = Syne({
   subsets: ["latin"],
   display: "swap",
-  weight: ["500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-display",
 });
 

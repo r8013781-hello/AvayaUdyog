@@ -83,7 +83,7 @@ describe("Testimonials Google review CTA", () => {
     api.getPublicReviews.mockResolvedValue([]);
     render(<Testimonials />);
 
-    const link = await screen.findByRole("link", { name: /5\.0.*14 reviews on Google/ });
+    const link = await screen.findByRole("link", { name: /5\.0.*15 reviews on Google/ });
     expect(link).toHaveAttribute("href", GOOGLE_PROFILE_URL);
   });
 
@@ -106,7 +106,39 @@ describe("Testimonials Google review CTA", () => {
     await screen.findByText("From Google.");
     expect(screen.getAllByText("Google review")).toHaveLength(1);
     expect(screen.getByText("Client testimonial")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^B/ }));
     expect(screen.getByRole("img", { name: "4 out of 5 stars" })).toBeInTheDocument();
+  });
+
+  it("shows one review at a time, chosen by name or by the arrows", async () => {
+    api.getPublicReviews.mockResolvedValue([
+      APPROVED_REVIEW,
+      { id: 2, source: "manual", authorName: "Second client", text: "Another one." },
+    ]);
+    render(<Testimonials />);
+
+    const shown = () => screen.getAllByRole("figure").map((el) => el.textContent);
+    await screen.findByText("Another one.");
+    expect(shown()).toEqual(["A genuine testimonial."]);
+
+    fireEvent.click(screen.getByRole("button", { name: /Second client/ }));
+    expect(shown()).toEqual(["Another one."]);
+    expect(screen.getByRole("button", { name: /Second client/ })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next review" })); // round to the first
+    expect(shown()).toEqual(["A genuine testimonial."]);
+  });
+
+  it("opens on a review that says something, and keeps the brief ones", async () => {
+    api.getPublicReviews.mockResolvedValue([
+      { ...APPROVED_REVIEW, authorName: "Brief", text: "Very good." },
+      { ...APPROVED_REVIEW, id: 2, authorName: "Fuller", text: "They planned our kitchen carefully and finished every corner of it well." },
+    ]);
+    render(<Testimonials />);
+
+    await screen.findByRole("button", { name: /Fuller/ });
+    expect(screen.getByRole("figure")).toHaveTextContent("They planned our kitchen");
+    expect(screen.getByRole("button", { name: /Brief/ })).toBeInTheDocument();
   });
 
   it("shows no card for a rating left without a comment", async () => {

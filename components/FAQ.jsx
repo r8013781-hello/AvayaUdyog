@@ -1,64 +1,71 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { WhatsAppGlyph } from "./BrandLogos";
+import { Phone, Plus } from "lucide-react";
 import useReveal from "../hooks/useReveal";
 import { FAQS } from "../lib/faqs";
+import { trackPhoneClick, trackWhatsAppClick } from "../lib/tracking";
 
 /**
  * Rendered as native <details>/<summary>: the open/closed state, keyboard
  * behaviour and screen-reader semantics all come from the browser, so there
  * is no accordion state to write or get wrong. Content lives in lib/faqs.js,
- * shared with the page's FAQPage JSON-LD.
+ * shared with the page's FAQPage JSON-LD. The smooth opening is in globals.css;
+ * browsers without it simply open at once.
  */
 export default function FAQ() {
   const ref = useReveal();
 
   return (
-    <section id="faq" className="section scroll-mt-16 md:scroll-mt-20">
-      <div ref={ref} className="shell relative">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
-          <div className="reveal lg:sticky lg:top-32 lg:self-start">
-            <span className="eyebrow">Questions</span>
-            <h2 className="display mt-6 text-[3rem] text-ink sm:text-[3.5rem]">
-              Before you
-              <br />
-              <span className="accent text-sage-600">get in touch.</span>
-            </h2>
-            <p className="mt-6 max-w-sm text-[1.02rem] leading-[1.85] text-ink-soft">
-              The things people usually want to know first. If yours isn&apos;t here,
-              ask — a straight answer costs nothing.
-            </p>
+    <section id="faq" className="relative scroll-mt-16 border-t border-line-strong py-16 md:scroll-mt-20 lg:py-20">
+      <div ref={ref} className="shell grid gap-9 lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-20">
+        <div className="reveal lg:sticky lg:top-28 lg:self-start">
+          <h2 className="font-display text-[clamp(1.75rem,7.4vw,2.4rem)] font-normal leading-[1.15] tracking-[-0.02em] text-ink lg:text-[clamp(2rem,2.7vw,2.4rem)]">
+            Before you get in touch.
+          </h2>
+          <p className="mt-4 text-[1.05rem] leading-[1.6] text-ink-soft">Have another question? Just ask us.</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col">
             <a
               href="tel:+917980640714"
-              className="mt-8 inline-flex items-center gap-2 text-[0.9rem] font-semibold text-sage-700 underline underline-offset-4 transition-colors hover:text-sage-900"
+              onClick={() => trackPhoneClick("faq")}
+              className="btn-primary h-14 !rounded-none !py-0 !font-medium"
             >
-              +91 79806 40714
+              <Phone size={17} strokeWidth={1.5} aria-hidden="true" />
+              Call +91 79806 40714
+            </a>
+            <a
+              href="https://wa.me/917980640714"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackWhatsAppClick("faq")}
+              className="btn h-14 !rounded-none border border-ink px-7 !font-medium text-ink hover:bg-ink hover:text-white"
+            >
+              <WhatsAppGlyph size={17} />
+              Ask on WhatsApp
             </a>
           </div>
+        </div>
 
-          {/* Not a <dl>: <details> is not a permitted child of a description
-              list, and the question/answer relationship is already carried by
-              <summary> and its disclosure semantics. */}
-          <div className="reveal divide-y divide-line border-y border-line" data-reveal-delay="0.12s">
-            {FAQS.map(({ q, a }) => (
-              <details key={q} className="group">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-left [&::-webkit-details-marker]:hidden">
-                  <h3 className="font-display text-[1.12rem] font-semibold leading-snug text-ink transition-colors group-hover:text-sage-700 sm:text-[1.2rem]">
-                    {q}
-                  </h3>
-                  <span
-                    className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-line-strong text-sage-600 transition-all duration-300 group-open:rotate-45 group-open:border-sage-400 group-open:bg-sage-50"
-                    aria-hidden="true"
-                  >
-                    <Plus size={14} />
-                  </span>
-                </summary>
-                <p className="max-w-2xl pb-7 pr-12 text-[0.95rem] leading-[1.85] text-ink-muted">
-                  {a}
-                </p>
-              </details>
-            ))}
-          </div>
+        {/* Not a <dl>: <details> is not a permitted child of a description
+            list, and the question/answer relationship is already carried by
+            <summary> and its disclosure semantics. */}
+        <div className="reveal border-t border-ink" data-reveal-delay="0.12s">
+          {FAQS.map(({ q, a }, index) => (
+            <details key={q} open={index === 0} className="answer group border-b border-line-strong">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left [&::-webkit-details-marker]:hidden">
+                <h3 className="font-display text-[1.12rem] font-normal leading-snug tracking-[-0.01em] text-ink sm:text-[1.2rem]">
+                  {q}
+                </h3>
+                <Plus
+                  size={22}
+                  strokeWidth={1.3}
+                  aria-hidden="true"
+                  className="shrink-0 text-ink transition-transform duration-500 ease-smooth group-open:rotate-45"
+                />
+              </summary>
+              <p className="max-w-[40rem] pb-7 pr-8 text-[1.02rem] leading-[1.7] text-ink-soft">{a}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>

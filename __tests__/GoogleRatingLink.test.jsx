@@ -15,7 +15,7 @@ describe("GoogleRatingLink", () => {
   it("links the dated rating to the listing when the server is unavailable", async () => {
     api.getReviewSummary.mockRejectedValue(new Error("asleep"));
     render(<GoogleRatingLink sourceSection="hero" />);
-    const link = await screen.findByRole("link", { name: /5\.0.*14 Google reviews.*December 2026/ });
+    const link = await screen.findByRole("link", { name: /5\.0.*15 Google reviews.*December 2026/ });
     expect(link).toHaveAttribute("href", GOOGLE_PROFILE_URL);
   });
 

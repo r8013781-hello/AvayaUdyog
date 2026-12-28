@@ -8,29 +8,29 @@ import { responsive } from "../lib/responsiveImage";
 // `active` changes, so there is no server-rendering win to chase here.
 
 /* Photographs chosen for mood, not projects by the studio, so every caption
-   says "inspiration". The studio's own 3D designs are in the gallery.
+   says "reference picture". The studio's own 3D designs are in the gallery.
    `imageClass` keeps the subject in view beside the copy when a phone crops
    the photo to a tall shape. */
 export const HERO_SLIDES = [
   {
     id: "living",
     src: "/hero/sunlit-lounge.webp",
-    imageClass: "object-[72%_60%] brightness-90",
-    eyebrow: "Living room inspiration",
+    imageClass: "object-[72%_60%]",
+    eyebrow: "Living room, reference picture",
     title: "Warm wood and evening sun",
   },
   {
     id: "office",
     src: "/hero/office-lounge.webp",
-    imageClass: "object-[78%_50%] brightness-90",
-    eyebrow: "Office inspiration",
+    imageClass: "object-[78%_50%]",
+    eyebrow: "Office, reference picture",
     title: "A lounge that welcomes clients",
   },
   {
     id: "bedroom",
     src: "/hero/garden-bedroom.webp",
-    imageClass: "object-[80%_60%] brightness-[0.8]",
-    eyebrow: "Bedroom inspiration",
+    imageClass: "object-[80%_60%] brightness-90",
+    eyebrow: "Bedroom, reference picture",
     title: "Timber ceiling, open to the garden",
   },
 ];
@@ -69,19 +69,11 @@ export default function HeroSlideshow({ active, className = "" }) {
             }`}
           />
         ))}
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-sage-950 to-transparent" />
+        {/* Only as much shade as the words need. It ends in the section's own
+            colour, because on phones the section runs on below the picture. */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,#14271b_0%,rgba(20,39,27,0.5)_36%,rgba(20,39,27,0.62)_100%)] lg:bg-[linear-gradient(to_right,rgba(20,39,27,0.82),rgba(20,39,27,0.42)_48%,transparent_80%),linear-gradient(to_top,rgba(20,39,27,0.85),transparent_30%,transparent_85%,rgba(20,39,27,0.55))]" />
       </div>
 
-      {/* Brand-tint wash — ties the different rooms to one palette. */}
-      <div className="absolute inset-0 bg-sage-950/10 mix-blend-multiply" />
-
-      {/* Phones only: an even scrim, because the copy spans the full width
-          there. The left-hand one below is for wider screens. */}
-      <div className="absolute inset-0 bg-sage-950/55 sm:hidden" />
-
-      {/* Multi-directional scrim: dark left for the copy, a soft top vignette so the transparent nav stays legible. */}
-      <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(20,39,27,0.9)_0%,rgba(20,39,27,0.66)_36%,transparent_74%)] sm:block" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,39,27,0.5)_0%,transparent_20%)]" />
     </div>
   );
 }

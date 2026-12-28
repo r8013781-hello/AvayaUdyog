@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import { WhatsAppGlyph } from "./BrandLogos";
 import { trackWhatsAppClick } from "../lib/tracking";
 
 export default function WhatsappButton() {
@@ -10,7 +10,7 @@ export default function WhatsappButton() {
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => trackWhatsAppClick("floating_button")}
-      className="group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[75] sm:bottom-6 sm:right-6"
+      className="group max-sm:hidden fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[75] sm:bottom-6 sm:right-6"
       aria-label="Chat with us on WhatsApp"
     >
       <span className="relative flex">
@@ -18,8 +18,8 @@ export default function WhatsappButton() {
           className="absolute inset-0 animate-ping rounded-full bg-[#25d366]/20"
           aria-hidden="true"
         />
-        <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#25d366] to-[#0f9d58] text-white shadow-[0_10px_30px_-8px_rgba(37,211,102,0.55)] ring-1 ring-white/25 transition-transform duration-300 ease-smooth group-hover:scale-105">
-          <MessageCircle size={24} strokeWidth={2} />
+        <span className="relative flex h-12 w-12 items-center sm:h-14 sm:w-14 justify-center rounded-full bg-gradient-to-br from-[#25d366] to-[#0f9d58] text-white shadow-[0_10px_30px_-8px_rgba(37,211,102,0.55)] ring-1 ring-white/25 transition-transform duration-300 ease-smooth group-hover:scale-105">
+          <WhatsAppGlyph size={27} />
         </span>
 
         {/* Tooltip */}

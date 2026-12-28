@@ -310,6 +310,7 @@ describe("enquiry surfaces", () => {
       "components/ContactPanel.jsx",
       "components/Footer.jsx",
       "components/PromoPopup.jsx",
+      "components/QuoteForm.jsx",
     ]);
   });
 

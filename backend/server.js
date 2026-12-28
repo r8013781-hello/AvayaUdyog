@@ -25,8 +25,10 @@ const projectsRoutes = require("./routes/projects");
 const employeesRoutes = require("./routes/employees");
 const reviewsRoutes = require("./routes/reviews");
 const receiptsRoutes = require("./routes/receipts");
+const instagramRoutes = require("./routes/instagram");
 const { query } = require("./lib/db");
 const { startAutoSync } = require("./lib/reviewSync");
+const { startInstagram } = require("./lib/instagram");
 
 const app = express();
 
@@ -50,6 +52,7 @@ app.use("/api/enquiries", publicLimiter);
 // generous ceiling than the enquiry form — but still a ceiling, since it is
 // unauthenticated and reachable by anyone.
 app.use("/api/reviews/public", rateLimit({ windowMs: 15 * 60 * 1000, max: 600 }));
+app.use("/api/instagram/public", rateLimit({ windowMs: 15 * 60 * 1000, max: 600 }));
 app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }));
 // Unauthenticated and touches the database, so it gets a ceiling too — still
 // far above what an uptime monitor needs (one check a minute is 15).
@@ -64,6 +67,7 @@ app.use("/api/projects", projectsRoutes);
 app.use("/api/employees", employeesRoutes);
 app.use("/api/reviews", reviewsRoutes);
 app.use("/api/receipts", receiptsRoutes);
+app.use("/api/instagram", instagramRoutes);
 
 // Is the server process up? Deliberately does not touch the database: the
 // website calls this to wake a sleeping instance, so it has to stay instant.
@@ -130,6 +134,7 @@ const port = process.env.PORT || 3001;
 if (require.main === module) {
   const server = app.listen(port, () => console.log(`Avaya Udyog CRM API listening on port ${port}`));
   startAutoSync();
+  startInstagram();
 
   // Last line of defence. A bug that throws outside a request handler (or an
   // async rejection nothing awaited) would otherwise take the process down

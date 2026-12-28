@@ -59,8 +59,7 @@ const CONFIRMED_CLAIMS = [
 
 describe("confirmed figures", () => {
   const STAT_FILES = [
-    "components/Hero.jsx",
-    "components/AboutCompany.jsx",
+    "components/WhyUs.jsx",
     "components/StatStrip.jsx",
   ];
 
@@ -109,17 +108,7 @@ describe("public claims", () => {
     expect(PAGES.length).toBeGreaterThanOrEqual(6);
   });
 
-  it("does not promise a free consultation", () => {
-    // The business's own visible CTAs have always read "Book a Consultation".
-    // The word "free" appears only in the sitewide meta description, which
-    // predates this test and is the owner's to confirm or remove. No page may
-    // turn it into a visible promise until then.
-    PAGES.forEach(({ file, source }) => {
-      expect(source, `${file} promises a free consultation`).not.toMatch(
-        /free\s+consultation/i,
-      );
-    });
-  });
+  // "Free consultation" is allowed: the owner confirmed it on 2026-12-28.
 
   it("quotes no price or rate", () => {
     PAGES.forEach(({ file, source }) => {

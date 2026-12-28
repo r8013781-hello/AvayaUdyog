@@ -1,5 +1,6 @@
 "use client";
 
+import { WhatsAppGlyph } from "./BrandLogos";
 import { useState, useEffect, useRef } from "react";
 import {
   X,
@@ -10,7 +11,6 @@ import {
   Building,
   MessageSquare,
   Send,
-  MessageCircle,
   Check,
   AlertTriangle,
   Layers,
@@ -236,7 +236,7 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
             <div>
               <span className="eyebrow">Contact us</span>
               <h2 className="display mt-3.5 text-[2.1rem] text-ink">
-                Let&apos;s design
+                Let&apos;s build
                 <br />
                 <span className="accent text-sage-600">together.</span>
               </h2>
@@ -477,7 +477,7 @@ export default function ContactPanel({ isOpen, onClose, projectType = "" }) {
               className="card card-hover group flex items-center gap-4 p-4"
             >
               <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-[#25d366]/12 text-[#128c4a] transition-colors duration-500 group-hover:bg-[#25d366] group-hover:text-white">
-                <MessageCircle size={17} strokeWidth={1.6} />
+                <WhatsAppGlyph size={17} />
               </span>
               <span className="min-w-0">
                 <span className="block text-[0.7rem] font-bold uppercase tracking-label text-ink-muted">

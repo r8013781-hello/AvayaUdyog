@@ -16,6 +16,26 @@
     overflow-x: hidden;
   }
 
+  /* Large monitors: scale the whole marketing page with the window, so it
+     doesn't shrink to a narrow strip of small text. #main-content only exists
+     on the marketing site, so the CRM keeps its own size. */
+  @media (min-width: 1600px) {
+    html:has(#main-content) {
+      font-size: clamp(100%, 0.9vw, 145%);
+    }
+  }
+  /* Icons carry fixed pixel sizes, so they are stepped up to match. */
+  @media (min-width: 1900px) {
+    html:has(#main-content) svg[width]:not([class*="h-"]) {
+      zoom: 1.1;
+    }
+  }
+  @media (min-width: 2150px) {
+    html:has(#main-content) svg[width]:not([class*="h-"]) {
+      zoom: 1.25;
+    }
+  }
+
   body {
     @apply bg-canvas font-sans text-ink antialiased;
     width: 100%;
@@ -160,13 +180,19 @@
        at the tablet widths where the column is narrower than the shell. */
     font-size: clamp(2rem, 5vw, 3.25rem);
   }
+  /* Phones: "Homes and businesses," has to fit between the page margins. */
+  @media (max-width: 479px) {
+    .display-fluid {
+      font-size: clamp(1.5rem, 7.6vw, 2.25rem);
+    }
+  }
 
-  /* The single accent word carried through every section heading. Syne has
-     no italic cut (unlike Fraunces, which this replaced), so the accent
-     reads through weight alone — every call site already pairs this with
-     its own text-sage-600 / text-gold-light utility for color. */
+  /* The single accent word carried through every section heading. It keeps
+     the heading's own weight: Syne's heaviest cut is twice as wide and
+     shouted over the rest of the line. Colour alone marks it, through each
+     call site's text-sage-600 / text-gold-light. */
   .accent {
-    @apply font-display font-extrabold not-italic tracking-[-0.01em];
+    @apply font-display not-italic;
   }
 
   /* ---- Eyebrow: small caps with a gold hairline ---- */
@@ -186,9 +212,9 @@
     @apply h-px w-8 bg-gold-hair;
   }
 
-  /* ---- Buttons: slim, capsule, small-caps — never a big block of color ---- */
+  /* ---- Buttons: slim capsules in sentence case, sized to be read ---- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-full text-[0.72rem] font-bold uppercase tracking-[0.1em] transition-all duration-300 ease-smooth;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full text-[0.95rem] font-semibold transition-all duration-300 ease-smooth;
   }
 
   .btn-primary {
@@ -214,6 +240,16 @@
 
   .field {
     @apply w-full rounded-2xl border border-line-strong bg-canvas-soft py-3.5 pl-12 pr-4 text-sm text-ink placeholder-ink-faint transition-all duration-200 hover:border-sage-300 focus:border-sage-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sage-500/10;
+  }
+  /* A form field as a single line, with its label above. */
+  .line-field {
+    @apply block w-full resize-none appearance-none rounded-none border-0 border-b border-ink/40 bg-transparent px-0 pb-3 pt-2.5 text-[1.05rem] text-ink transition-[border-color,box-shadow] duration-300 hover:border-ink focus:border-ink focus:shadow-[0_1px_0_0_currentColor] focus:outline-none;
+  }
+  select.line-field {
+    @apply cursor-pointer pr-8;
+  }
+  .line-field.is-wrong {
+    @apply border-red-600 text-red-700;
   }
   .field-icon {
     @apply pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-sage-400;
@@ -247,6 +283,117 @@
   .min-h-hero {
     min-height: 100vh;
     min-height: 100svh;
+  }
+
+  /* ---- Plain clear blur: no colour, square corners, dark text ---- */
+  .clear-blur {
+    color: #111;
+    background: rgba(255, 255, 255, 0.5);
+    -webkit-backdrop-filter: blur(18px) saturate(0.7);
+    backdrop-filter: blur(18px) saturate(0.7);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Over whole rooms, light or dark, with small text on it. */
+  .clear-blur.is-firm {
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  /* ---- Quote card as frosted glass, for use over a photograph ----
+     The tint is deep enough for white text over the brightest slide; the blur
+     only softens what shows through, so nothing depends on it. */
+  .quote-glass {
+    color: #fff;
+    background: linear-gradient(150deg, rgba(20, 39, 27, 0.66), rgba(20, 39, 27, 0.74));
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 30px 70px -24px rgba(8, 18, 12, 0.7);
+  }
+  .quote-glass :is(.text-ink, .text-sage-900, .text-ink-soft, .text-ink-muted) {
+    color: #fff;
+  }
+  .quote-glass :is(.text-sage-800, .text-sage-700) {
+    color: theme("colors.gold.light");
+  }
+  .quote-glass a.text-sage-700:hover,
+  .quote-glass button.text-sage-700:hover {
+    color: #fff;
+  }
+  .quote-glass :is(.border-line, .border-line-strong, .border-sage-700) {
+    border-color: rgba(255, 255, 255, 0.26);
+  }
+  .quote-glass span.bg-line {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .quote-glass span.bg-sage-700 {
+    background: theme("colors.gold.light");
+  }
+  .quote-glass :is(button.bg-white, button.bg-sage-50, div:has(> ul)) {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .quote-glass button:is(.bg-white, .bg-sage-50, .border-line-strong):hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: theme("colors.gold.light");
+  }
+  .quote-glass button.border-sage-700 {
+    border-color: theme("colors.gold.light");
+  }
+  .quote-glass .field {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+  .quote-glass .field::placeholder {
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .quote-glass .field:focus {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: theme("colors.gold.light");
+  }
+  .quote-glass p.text-red-600 {
+    color: #ffd2cb;
+  }
+  .quote-glass :is(.btn-primary, button.bg-sage-800, span.bg-sage-800) {
+    color: theme("colors.sage.950");
+    background: theme("colors.gold.light");
+    border-color: transparent;
+  }
+  .quote-glass .btn-primary:hover {
+    background: #fff;
+  }
+
+  /* ---- Quote panel: from the right on desktop, from below on phones ---- */
+  .quote-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    padding: 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: #fff;
+  }
+  .quote-sheet::backdrop {
+    background: rgba(12, 24, 16, 0.6);
+    backdrop-filter: blur(6px);
+  }
+  @media (min-width: 640px) {
+    .quote-sheet {
+      inset: 0 0 0 auto;
+      width: 34rem;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 1.75rem 0 0 1.75rem;
+    }
   }
 
   /* ---- Reveal-on-scroll ---- */
@@ -307,8 +454,7 @@
     gap: 0.45rem;
     padding-right: 1rem;
     padding-left: 1rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.075em;
+    font-size: 0.92rem;
   }
 
   .eyebrow,
@@ -491,5 +637,135 @@
   .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* "From bare walls to handover": a line runs through the four stages in order
+   and each picture opens as the line reaches it. The words are always there. */
+.reveal.journey {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-line {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.7s linear calc(var(--turn) * 0.7s);
+  }
+  .journey-picture {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1.2s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--turn) * 0.7s);
+  }
+  .is-visible .journey-line {
+    transform: none;
+  }
+  .is-visible .journey-picture {
+    clip-path: inset(0);
+  }
+}
+
+/* The gallery's rooms: the new one opens from the side while both pictures
+   drift the same way, like walking from one room into the next. */
+@media (prefers-reduced-motion: no-preference) {
+  .room-in {
+    animation: room-open 1.1s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  .room-in > img {
+    animation: room-arrive 1.1s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  .room-out > img {
+    animation: room-leave 1.1s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  /* The founder's portrait opens upward and settles. */
+  .portrait {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .portrait > img {
+    transform: scale(1.08);
+    transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .is-visible .portrait {
+    clip-path: inset(0);
+  }
+  .is-visible .portrait > img {
+    transform: none;
+  }
+  .posts-in {
+    animation: room-name 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .backdrop-in {
+    animation: backdrop-in 1.1s ease-in-out both;
+  }
+  .room-name {
+    animation: room-name 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes room-open {
+  from { transform: translateX(calc(var(--from) * 100%)); }
+}
+@keyframes room-arrive {
+  from { transform: translateX(calc(var(--from) * -72%)); }
+}
+@keyframes room-leave {
+  to { transform: translateX(calc(var(--from) * -28%)); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes room-name {
+  from { opacity: 0; transform: translateY(0.6rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quote-sheet[open] {
+    animation: sheet-up 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (min-width: 640px) {
+    .quote-sheet[open] {
+      animation-name: sheet-in;
+    }
+  }
+
+  /* Movement tied to the scroll itself. Browsers without it simply show the
+     finished state. None of these may sit inside overflow: hidden, which
+     would become the thing being measured. */
+  @supports (animation-timeline: view()) {
+    .grow-in {
+      animation: grow-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+@keyframes sheet-in {
+  from { transform: translateX(100%); }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+@keyframes grow-in {
+  from { transform: scale(0.88); }
+}
+
+/* Questions and answers open smoothly where the browser can animate to a
+   natural height; elsewhere they open at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .answer {
+    interpolate-size: allow-keywords;
+  }
+  .answer::details-content {
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.5s ease,
+      content-visibility 0.5s allow-discrete;
+  }
+  .answer[open]::details-content {
+    height: auto;
+    opacity: 1;
   }
 }

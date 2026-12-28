@@ -168,7 +168,7 @@ const BRIEF_ITEMS = [
   "Whether you need to keep trading while the work is done",
 ];
 
-// Stock photographs, so the page labels them as design inspiration. Replace
+// Stock photographs, so the page labels them as reference pictures. Replace
 // them with the studio's own projects as soon as there are photos to use.
 const OFFICE_IMAGE = "/commercial/office-boardroom.webp";
 const SHOP_IMAGE = "/commercial/shop-wooden-cabinets.webp";
@@ -571,7 +571,7 @@ export default function CommercialInteriorDesignerKolkataPage() {
           </ul>
 
           <p className="mt-6 text-[0.85rem] text-ink-muted">
-            Photographs on this page are design inspiration.
+            Photographs on this page are for reference.
           </p>
         </div>
       </section>

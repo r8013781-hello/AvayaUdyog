@@ -95,6 +95,15 @@ export default function PromoPopup() {
   const anotherModalOpen = () =>
     typeof document !== "undefined" && document.body.style.overflow === "hidden";
 
+  // Already at an enquiry form, or typing: the pop-up would only cover it.
+  const atEnquiryForm = () => {
+    if (document.activeElement?.closest?.("form")) return true;
+    return [...document.querySelectorAll("footer form, #free-quote")].some((form) => {
+      const box = form.getBoundingClientRect();
+      return box.top < window.innerHeight && box.bottom > 0;
+    });
+  };
+
   const schedule = useCallback(() => {
     clearTimer();
     if (readFlag(KEY_CONVERTED)) return;
@@ -104,7 +113,7 @@ export default function PromoPopup() {
     timerRef.current = setTimeout(() => {
       // Re-check every guard at fire time, not only at schedule time.
       if (readFlag(KEY_CONVERTED) || readInt(KEY_APPEARANCES) >= MAX_APPEARANCES) return;
-      if (document.hidden || anotherModalOpen()) {
+      if (document.hidden || anotherModalOpen() || atEnquiryForm()) {
         schedule(); // not now — try again next cycle
         return;
       }
@@ -257,7 +266,7 @@ export default function PromoPopup() {
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-sage-950/72 via-sage-950/85 to-sage-950/97"
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-sage-950/75 via-sage-950/90 to-sage-950/95"
           aria-hidden="true"
         />
         <div
@@ -289,7 +298,7 @@ export default function PromoPopup() {
           ) : (
             <>
               <span className="inline-flex items-center gap-2 text-[0.74rem] font-bold uppercase tracking-[0.16em] text-gold-light">
-                <Sparkles size={12} /> Avaya Udyog — Interior Design &amp; Décor
+                <Sparkles size={12} /> Avaya Udyog
               </span>
               <div className="mt-3 h-px w-full bg-gold-hair opacity-80" aria-hidden="true" />
 
@@ -306,7 +315,7 @@ export default function PromoPopup() {
                 className="mt-6 space-y-2.5 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 backdrop-blur-md"
               >
                 <p className="text-[0.9rem] font-semibold text-white/90">
-                  Book a free consultation — no obligation.
+                  Ask for a call from our design team.
                 </p>
 
                 {failed && (
@@ -373,7 +382,7 @@ export default function PromoPopup() {
                 </button>
               </form>
 
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[0.78rem] font-semibold uppercase tracking-[0.09em] text-white/55">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[0.78rem] font-semibold uppercase tracking-[0.09em] text-white/75">
                 <span>35+ years</span>
                 <span className="text-white/25">•</span>
                 <span>700+ projects</span>
@@ -384,7 +393,7 @@ export default function PromoPopup() {
               <button
                 type="button"
                 onClick={() => dismiss("maybe_later")}
-                className="mt-2 w-full text-center text-[0.86rem] font-semibold text-white/45 transition hover:text-white/70"
+                className="mt-2 w-full text-center text-[0.86rem] font-semibold text-white/70 transition hover:text-white"
               >
                 Maybe later
               </button>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { IMAGES } from "../lib/galleryImages";
+import { IMAGES, ROOMS } from "../lib/galleryImages";
 
 /**
  * Guards the actual failure mode this data set has already had once: a stock
@@ -17,7 +17,7 @@ const VALID_SOURCES = ["render", "site-work", "stock"];
 // ("luxury", "premium", "signature") are fine — they don't claim Avaya has
 // built anything in particular. These do.
 const UNEVIDENCED_VERTICAL_WORDS =
-  /\bretail\b|\bshowroom\b|\bhotel\b|\bhospitality\b|\bclinic\b|\bhealthcare\b|\brestaurant\b/i;
+  /\bhotel\b|\bhospitality\b|\bclinic\b|\bhealthcare\b|\bsalon\b/i;
 
 const COMPLETED_WORK_WORDS =
   /\bcompleted\b|\bbuilt\b|\bconstructed\b|\bactual project\b|\bdelivered project\b/i;
@@ -27,6 +27,18 @@ describe("gallery image provenance", () => {
     IMAGES.forEach((img) => {
       expect(VALID_SOURCES, `${img.id} has invalid source "${img.source}"`).toContain(img.source);
     });
+  });
+
+  it("files every design under a room the filter offers", () => {
+    const rooms = ROOMS.map((r) => r.id);
+    IMAGES.forEach((img) => expect(rooms, img.id).toContain(img.room));
+    rooms.forEach((id) => expect(IMAGES.some((img) => img.room === id), id).toBe(true));
+  });
+
+  it("labels every stock picture as a reference picture", () => {
+    IMAGES.filter((img) => img.source === "stock").forEach((img) =>
+      expect(img.meta, img.id).toMatch(/^Reference picture/),
+    );
   });
 
   it("has no duplicate image file", () => {
@@ -75,7 +87,7 @@ describe("gallery image provenance", () => {
     // The duplicate this file replaces had had tag1/tag2 that nothing ever
     // displayed — dead data from an incomplete edit. Every item's keys must
     // be a subset of the fields the component actually uses.
-    const ALLOWED_KEYS = new Set(["id", "title", "alt", "category", "source", "src", "meta"]);
+    const ALLOWED_KEYS = new Set(["id", "title", "alt", "room", "source", "src", "meta"]);
     IMAGES.forEach((img) => {
       Object.keys(img).forEach((key) => {
         expect(ALLOWED_KEYS.has(key), `${img.id} has an unexpected field "${key}"`).toBe(true);

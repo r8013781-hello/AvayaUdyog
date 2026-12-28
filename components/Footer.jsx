@@ -4,22 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import SectionLink from "./SectionLink";
+import { InstagramLogo, WhatsAppLogo } from "./BrandLogos";
 import { useLoginModal } from "./LoginModalProvider";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  ArrowUpRight,
-  Send,
-  User,
-  MessageSquare,
-  Building,
-  Check,
-  Clock,
-  AlertTriangle,
-  Layers,
-  Instagram,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, Mail, Phone } from "lucide-react";
 import { createEnquirySubmitter } from "../lib/enquirySubmission";
 import { GOOGLE_PROFILE_URL, STUDIO } from "../lib/googleProfile";
 import { PROJECT_TYPES } from "../lib/projectTypes";
@@ -50,7 +37,7 @@ const FIELD_LABELS = {
   email: "Email address",
   city: "City",
   address: "Address / locality",
-  message: "Project description",
+  message: "A short description",
   project_type: "Project type",
 };
 
@@ -152,154 +139,70 @@ export default function Footer() {
     setSubmitting(false);
   };
 
-  const fieldClass = (name) =>
-    `field ${errors[name] ? "!border-red-300 !bg-red-50/40 focus:!ring-red-500/10" : ""}`;
-
   return (
-    <footer className="relative overflow-hidden bg-gradient-to-b from-sage-50 via-canvas to-sage-100/70">
-      {/* Was flat bg-canvas — the one dull beat closing an otherwise rich
-          page. A full dark takeover (matching the hero/CTA bands) was tried
-          and read as too heavy for a closing section that's mostly a form —
-          this keeps the white surfaces the form and contact cards need, and
-          gets its life from a soft green wash and the same blurred-blob
-          device used elsewhere instead of an inverted color scheme. */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="grid-paper absolute inset-0 [mask-image:radial-gradient(ellipse_at_50%_0%,#000_20%,transparent_75%)]" />
-        <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-sage-300/30 blur-[140px]" />
-        <div className="absolute -right-24 bottom-0 h-[24rem] w-[24rem] rounded-full bg-gold/20 blur-[130px]" />
-      </div>
-
-      <div className="shell relative pt-16 md:pt-20">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+    <footer className="relative border-t border-line-strong bg-sage-50">
+      <div className="shell relative pt-16 lg:pt-20">
+        {/* Two panels, so our details and the visitor's form never read as one. */}
+        <div className="grid lg:grid-cols-[25rem_minmax(0,1fr)]">
           {/* ---------- Brand + channels ---------- */}
-          <div>
+          <div className="flex flex-col bg-sage-950 p-6 pb-4 text-white sm:p-10 sm:pb-6 lg:p-12 lg:pb-8">
             <Image
-              src="/logo-lockup-dark-text.webp"
+              src="/logo-lockup-light-text.webp"
               alt="Avaya Udyog — Furniture & Interior Design & Decoration"
               height={80}
               width={364}
-              className="h-11 w-auto object-contain"
+              className="h-11 w-auto self-start object-contain"
             />
 
-            <p className="mt-8 text-[0.98rem] leading-[1.85] text-ink-soft">
-              Transforming spaces into timeless masterpieces for over 35 years —
-              where luxury meets functionality, and your vision becomes reality.
+            <p className="mt-7 text-[1.05rem] leading-[1.6] text-white/85">
+              Interior design and execution for homes and businesses, for over 35 years.
             </p>
 
-            <div className="mt-10 space-y-2.5">
-              <a
-                href="mailto:info.avayaudyog@gmail.com"
-                onClick={() => trackEmailClick("footer")}
-                className="card card-hover group flex items-center gap-4 p-4"
-              >
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-sage-50 text-sage-600 transition-colors duration-500 group-hover:bg-sage-800 group-hover:text-white">
-                  <Mail size={18} strokeWidth={1.6} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[0.7rem] font-bold uppercase tracking-label text-ink-muted">
-                    Email us
-                  </span>
-                  <span className="mt-0.5 block truncate text-[0.9rem] font-semibold text-ink">
-                    info.avayaudyog@gmail.com
-                  </span>
-                </span>
-                <ArrowUpRight
-                  size={16}
-                  className="flex-shrink-0 text-sage-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-
-              <a
+            <ul className="mt-10 divide-y divide-white/20 border-t border-white/20 lg:mt-auto">
+              <ContactRow
+                label="Call us"
+                value="+91 79806 40714"
                 href="tel:+917980640714"
                 onClick={() => trackPhoneClick("footer")}
-                className="card card-hover group flex items-center gap-4 p-4"
-              >
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-sage-50 text-sage-600 transition-colors duration-500 group-hover:bg-sage-800 group-hover:text-white">
-                  <Phone size={18} strokeWidth={1.6} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[0.7rem] font-bold uppercase tracking-label text-ink-muted">
-                    Call us
-                  </span>
-                  <span className="mt-0.5 block text-[0.9rem] font-semibold text-ink">
-                    +91 79806 40714
-                  </span>
-                </span>
-                <ArrowUpRight
-                  size={16}
-                  className="flex-shrink-0 text-sage-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-
-              <a
+              />
+              <ContactRow
+                label="Email us"
+                value="info.avayaudyog@gmail.com"
+                href="mailto:info.avayaudyog@gmail.com"
+                onClick={() => trackEmailClick("footer")}
+              />
+              <ContactRow
+                label="Get directions"
+                value={`${STUDIO.city}, ${STUDIO.region}`}
                 href={GOOGLE_PROFILE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackDirectionsClick("footer")}
-                className="card card-hover group flex items-center gap-4 p-4"
-              >
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-sage-50 text-sage-600 transition-colors duration-500 group-hover:bg-sage-800 group-hover:text-white">
-                  <MapPin size={18} strokeWidth={1.6} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[0.7rem] font-bold uppercase tracking-label text-ink-muted">
-                    Get directions
-                  </span>
-                  <span className="mt-0.5 block text-[0.9rem] font-semibold leading-snug text-ink">
-                    {STUDIO.city}, {STUDIO.region}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  size={16}
-                  className="flex-shrink-0 text-sage-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-
-              <div className="card flex items-center gap-4 p-4">
-                <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-deep">
-                  <Clock size={18} strokeWidth={1.6} />
-                </span>
-                <span>
-                  <span className="block text-[0.7rem] font-bold uppercase tracking-label text-ink-muted">
-                    Open
-                  </span>
-                  <span className="mt-0.5 block text-[0.9rem] font-semibold text-ink">
-                    {STUDIO.hoursText}
-                  </span>
-                </span>
-              </div>
-            </div>
+              />
+              <ContactRow label="Open" value={STUDIO.hoursText} />
+            </ul>
           </div>
 
           {/* ---------- Consultation form ---------- */}
-          <div className="relative overflow-hidden rounded-[2rem] border border-line bg-white p-5 shadow-lift sm:p-10">
-            <div
-              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold/[0.09] blur-3xl"
-              aria-hidden="true"
-            />
-
-            <div className="relative">
-              <span className="eyebrow">Start a project</span>
-              <h2 className="display mt-5 text-[2rem] text-ink sm:text-[2.4rem]">
-                Tell us about your{" "}
-                <span className="accent text-sage-600">vision.</span>
+          <div className="border border-line-strong bg-white p-6 max-lg:border-t-0 sm:p-10 lg:border-l-0 lg:p-12">
+            <div>
+              <h2 className="font-display text-[clamp(1.75rem,7.4vw,2.4rem)] font-normal leading-[1.15] tracking-[-0.02em] text-ink lg:text-[clamp(2rem,2.7vw,2.4rem)]">
+                Let&apos;s build your space.
               </h2>
-              <p className="mt-3 text-[0.94rem] leading-[1.8] text-ink-muted">
-                Share a few details and our design team will get back to you
-                within 24 hours.
+              <p className="mt-4 text-[1.05rem] leading-[1.6] text-ink-soft">
+                Share a few details and we&apos;ll get back to you within 24 hours.
               </p>
 
               {submitted ? (
-                <div className="mt-9 rounded-[1.5rem] border border-line bg-sage-50 p-9 text-center">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-sage-800 text-white">
-                    <Check size={24} strokeWidth={2.2} />
+                <div role="status" className="mt-9 border border-ink p-8 sm:p-10">
+                  <span className="flex h-14 w-14 items-center justify-center bg-sage-800 text-white">
+                    <Check size={24} strokeWidth={1.5} aria-hidden="true" />
                   </span>
-                  <p className="mt-5 font-display text-2xl font-semibold text-ink">
+                  <p className="mt-6 font-display text-[1.6rem] tracking-[-0.01em] text-ink">
                     Thank you!
                   </p>
-                  <p className="mt-2 text-[0.92rem] leading-[1.8] text-ink-muted">
-                    Your inquiry has been received. Our design team will contact
-                    you shortly.
+                  <p className="mt-2 text-[1.05rem] leading-[1.6] text-ink-soft">
+                    We&apos;ve received your enquiry and will contact you shortly.
                   </p>
                 </div>
               ) : (
@@ -312,7 +215,7 @@ export default function Footer() {
                   onFocusCapture={handleFirstIntent}
                   onInputCapture={handleFirstIntent}
                   noValidate
-                  className="mt-9 space-y-3.5"
+                  className="mt-8 space-y-6"
                 >
                   {/* role="alert" so the failure is announced rather than
                       leaving a screen-reader user on a button that appears to
@@ -320,9 +223,9 @@ export default function Footer() {
                       message did NOT send and never implies anyone has a copy
                       of it — nobody does. */}
                   {submitFailed && (
-                    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50/70 p-4">
+                    <div role="alert" className="flex items-start gap-3 border border-red-300 bg-red-50 p-4">
                       <AlertTriangle size={17} className="mt-0.5 shrink-0 text-red-600" />
-                      <div className="text-[0.84rem] leading-6 text-red-800">
+                      <div className="text-[0.95rem] leading-6 text-red-800">
                         <p className="font-semibold">We couldn&apos;t send that just now.</p>
                         <p className="mt-0.5 text-red-700">
                           Your details are still filled in below — please try again, or reach us directly on{" "}
@@ -333,118 +236,94 @@ export default function Footer() {
                       </div>
                     </div>
                   )}
-                  <div className="grid gap-3.5 sm:grid-cols-2">
+                  <div className="grid gap-6 sm:grid-cols-2 sm:gap-x-8">
                     <Field
-                      icon={User}
                       name="name"
-                    id="footer-name"
-                    label="Your name"
-                    required
-                      placeholder="Your Name"
+                      id="footer-name"
+                      label="Your name"
+                      autoComplete="name"
+                      required
                       value={formData.name}
                       onChange={handleInputChange}
                       error={errors.name}
-                      className={fieldClass("name")}
                     />
                     <Field
-                      icon={Phone}
                       type="tel"
                       name="phone"
-                    id="footer-phone"
-                    label="Phone number"
-                    required
-                      placeholder="Phone Number"
+                      id="footer-phone"
+                      label="Phone number"
+                      autoComplete="tel"
+                      required
                       value={formData.phone}
                       onChange={handleInputChange}
                       error={errors.phone}
-                      className={fieldClass("phone")}
                     />
-                  </div>
-
-                  <div className="grid gap-3.5 sm:grid-cols-2">
                     <Field
-                      icon={Mail}
                       type="email"
                       name="email"
-                    id="footer-email"
-                    label="Email address"
-                      placeholder="Email Address"
+                      id="footer-email"
+                      label="Email address"
+                      autoComplete="email"
+                      optional
                       value={formData.email}
                       onChange={handleInputChange}
                       error={errors.email}
-                      className={fieldClass("email")}
                     />
                     <Field
-                      icon={MapPin}
                       name="city"
-                    id="footer-city"
-                    label="City"
-                      placeholder="City"
+                      id="footer-city"
+                      label="City"
+                      autoComplete="address-level2"
+                      optional
                       value={formData.city}
                       onChange={handleInputChange}
                       error={errors.city}
-                      className={fieldClass("city")}
                     />
-                  </div>
-
-                  <Field
-                    icon={Building}
-                    name="address"
-                    id="footer-address"
-                    label="Address or locality"
-                    placeholder="Address / Locality"
-                    value={formData.address}
-                    onChange={handleInputChange}
-                    error={errors.address}
-                    className={fieldClass("address")}
-                  />
-
-                  <div className="relative">
-                    <Layers className="field-icon" />
-                    <label htmlFor="footer-project" className="sr-only">
-                      Project type (optional)
-                    </label>
-                    <select
-                      id="footer-project"
+                    <Field
+                      name="address"
+                      id="footer-address"
+                      label="Address or locality"
+                      autoComplete="street-address"
+                      optional
+                      value={formData.address}
+                      onChange={handleInputChange}
+                      error={errors.address}
+                    />
+                    <Field
+                      as="select"
                       name="project_type"
+                      id="footer-project"
+                      label="Project type"
+                      optional
                       value={formData.project_type}
                       onChange={handleInputChange}
-                      className={fieldClass("project_type")}
                     >
-                      <option value="">Project type (optional)</option>
+                      <option value="">Choose one</option>
                       {PROJECT_TYPES.map(({ value, label }) => (
                         <option key={value} value={value}>{label}</option>
                       ))}
-                    </select>
+                    </Field>
                   </div>
 
-                  <div>
-                    <div className="relative">
-                      <MessageSquare className="field-icon !top-5 !translate-y-0" />
-                      <label htmlFor="footer-message" className="sr-only">
-                        About your project
-                      </label>
-                      <textarea
-                        id="footer-message"
-                        name="message"
-                        required
-                        placeholder="Describe your project vision..."
-                        value={formData.message}
-                        onChange={handleInputChange}
-                        rows="4"
-                        aria-invalid={Boolean(errors.message)}
-                        className={`${fieldClass("message")} resize-none py-4`}
-                      />
-                    </div>
-                    {errors.message && <FieldError message={errors.message} />}
-                  </div>
+                  <Field
+                    as="textarea"
+                    rows="3"
+                    name="message"
+                    id="footer-message"
+                    label="What would you like us to build?"
+                    required
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    error={errors.message}
+                  />
 
-                  <button type="submit" disabled={submitting} className="btn-primary group w-full disabled:opacity-60">
-                    {submitting ? "Sending…" : submitFailed ? "Try again" : "Send Inquiry"}
-                    <Send
-                      size={15}
-                      className="transition-transform duration-300 group-hover:translate-x-0.5"
-                    />
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-primary group h-14 w-full !rounded-none !py-0 !font-medium disabled:opacity-60 sm:w-auto sm:px-10"
+                  >
+                    {submitting ? "Sending…" : submitFailed ? "Try again" : "Send Enquiry"}
+                    <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
                   </button>
                 </form>
               )}
@@ -457,7 +336,7 @@ export default function Footer() {
 
         {/* ---------- Bottom bar ---------- */}
         {/* Extra room so the WhatsApp button never covers these links. */}
-        <div className="border-t border-line pb-28 pt-8 md:pb-24">
+        <div className="border-t border-line-strong pb-28 pt-8 md:pb-24">
           <div className="flex flex-col items-center justify-between gap-5 md:flex-row">
             <div className="flex items-center gap-3.5">
               {/* A small heritage mark — not a certification, just a nod to "35 years". */}
@@ -505,10 +384,11 @@ export default function Footer() {
 // homepage-section scroll. Section entries are now /#id so they work from
 // every page rather than only the homepage.
 const STUDIO_LINKS = [
+  { label: "Free Quote", href: "/free-quote" },
   { label: "Services", href: "/#services" },
   { label: "About", href: "/#about" },
   { label: "Process", href: "/#how-we-work" },
-  { label: "Gallery", href: "/#gallery" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Founder", href: "/#founder" },
   { label: "Insights", href: "/insights" },
   { label: "FAQ", href: "/#faq" },
@@ -547,10 +427,18 @@ const CONNECT_LINKS = [
   { label: "Email us", href: "mailto:info.avayaudyog@gmail.com" },
 ];
 
+const tile = "flex h-10 w-10 items-center justify-center rounded-[23%] bg-ink text-white";
+const CONNECT_LOGOS = {
+  Instagram: <InstagramLogo className="block h-10 w-10" />,
+  WhatsApp: <WhatsAppLogo className="h-10 w-10" />,
+  "Call us": <span className={tile}><Phone size={19} strokeWidth={1.6} aria-hidden="true" /></span>,
+  "Email us": <span className={tile}><Mail size={19} strokeWidth={1.6} aria-hidden="true" /></span>,
+};
+
 function FooterColumn({ heading, children }) {
   return (
     <div>
-      <p className="text-micro font-bold uppercase text-ink-muted">{heading}</p>
+      <p className="font-display text-[1.2rem] tracking-[-0.01em] text-ink">{heading}</p>
       <div className="mt-5">{children}</div>
     </div>
   );
@@ -558,15 +446,15 @@ function FooterColumn({ heading, children }) {
 
 function FooterNav() {
   return (
-    <div className="mt-14 border-t border-line pt-10">
+    <div className="pb-12 pt-14 lg:pt-16">
       <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 sm:gap-x-10">
         <FooterColumn heading="Studio">
-          <ul className="space-y-3">
+          <ul className="space-y-1.5">
             {STUDIO_LINKS.map((link) => (
               <li key={link.href}>
                 <SectionLink
                   href={link.href}
-                  className="text-[0.86rem] text-ink-soft transition-colors hover:text-sage-700"
+                  className="inline-block py-1 text-[1rem] text-ink-soft transition-colors duration-300 hover:text-ink"
                 >
                   {link.label}
                 </SectionLink>
@@ -576,12 +464,12 @@ function FooterNav() {
         </FooterColumn>
 
         <FooterColumn heading="Services">
-          <ul className="space-y-3">
+          <ul className="space-y-1.5">
             {SERVICE_LINKS.map((link) => (
               <li key={link.href}>
                 <SectionLink
                   href={link.href}
-                  className="text-[0.86rem] text-ink-soft transition-colors hover:text-sage-700"
+                  className="inline-block py-1 text-[1rem] text-ink-soft transition-colors duration-300 hover:text-ink"
                 >
                   {link.label}
                 </SectionLink>
@@ -591,7 +479,7 @@ function FooterNav() {
         </FooterColumn>
 
         <FooterColumn heading="Connect">
-          <ul className="space-y-3">
+          <ul className="space-y-3.5">
             {CONNECT_LINKS.map((link) => {
               // Only http(s) destinations open in a new tab. tel: and mailto:
               // hand off to the device, so a new tab would leave a blank one
@@ -615,9 +503,11 @@ function FooterNav() {
                     target={isHttp ? "_blank" : undefined}
                     rel={isHttp ? "noopener noreferrer" : undefined}
                     onClick={onClick}
-                    className="inline-flex items-center gap-2 text-[0.86rem] text-ink-soft transition-colors hover:text-sage-700"
+                    className="group flex w-fit items-center gap-3.5 text-[1rem] text-ink-soft transition-colors duration-300 hover:text-ink"
                   >
-                    {link.label === "Instagram" && <Instagram size={15} aria-hidden="true" />}
+                    <span className="flex shrink-0 transition-transform duration-500 ease-smooth group-hover:scale-110">
+                      {CONNECT_LOGOS[link.label]}
+                    </span>
                     {link.label}
                   </a>
                 </li>
@@ -630,28 +520,70 @@ function FooterNav() {
   );
 }
 
-function FieldError({ message }) {
-  return <p className="mt-1.5 pl-1 text-[0.84rem] font-medium text-red-600">{message}</p>;
+/* One line of contact details; a link when there is somewhere to go. */
+function ContactRow({ label, value, href, ...props }) {
+  const content = (
+    <>
+      <span className="min-w-0">
+        <span className="block text-[0.92rem] text-white/75">{label}</span>
+        <span className="mt-0.5 block break-words text-[1.12rem] leading-snug text-white">{value}</span>
+      </span>
+      {href && (
+        <ArrowRight
+          size={18}
+          strokeWidth={1.4}
+          aria-hidden="true"
+          className="shrink-0 text-white transition-transform duration-500 ease-smooth group-hover:translate-x-1.5"
+        />
+      )}
+    </>
+  );
+  const className = "group flex items-center justify-between gap-4 py-4";
+  return (
+    <li>
+      {href ? (
+        <a href={href} className={className} {...props}>
+          {content}
+        </a>
+      ) : (
+        <div className={className}>{content}</div>
+      )}
+    </li>
+  );
 }
 
-function Field({ icon: Icon, error, className, name, id, label, ...props }) {
+function Field({ as: Control = "input", id, label, optional = false, error, children, ...props }) {
+  const isSelect = Control === "select";
   return (
     <div>
-      {/* See ContactPanel's Field — placeholders are not accessible names. */}
-      <label htmlFor={id} className="sr-only">
+      <label htmlFor={id} className="block text-[0.95rem] text-ink-soft">
         {label}
+        {optional && <span className="text-ink-muted"> (optional)</span>}
       </label>
       <div className="relative">
-        <Icon className="field-icon" />
-        <input
+        <Control
           id={id}
-          name={name}
           aria-invalid={Boolean(error)}
-          className={className}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`line-field ${error ? "is-wrong" : ""}`}
           {...props}
-        />
+        >
+          {children}
+        </Control>
+        {isSelect && (
+          <ChevronDown
+            size={18}
+            strokeWidth={1.4}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-ink"
+          />
+        )}
       </div>
-      {error && <FieldError message={error} />}
+      {error && (
+        <p id={`${id}-error`} className="mt-2 text-[0.92rem] text-red-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

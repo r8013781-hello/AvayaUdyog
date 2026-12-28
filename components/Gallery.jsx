@@ -1,23 +1,19 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { Heart, X, ChevronLeft, ChevronRight, Maximize2, Plus, Instagram, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { Heart, X, ChevronLeft, ChevronRight, Maximize2, ArrowRight } from "lucide-react";
+import InstagramStrip from "./InstagramStrip";
 import useReveal from "../hooks/useReveal";
 import { handleImageError } from "../lib/imageFallback";
 import { imageSize } from "../lib/imageDimensions";
-import { IMAGES } from "../lib/galleryImages";
-import { trackInstagramClick } from "../lib/tracking";
+import { IMAGES, ROOMS } from "../lib/galleryImages";
+import useSavedDesigns from "../hooks/useSavedDesigns";
+import { startQuote } from "../lib/startQuote";
+import { trackEvent } from "../lib/tracking";
 import { responsive } from "../lib/responsiveImage";
 
-const FAVORITES_KEY = "gallery-favorites";
-const PAGE_SIZE = 6;
-
-const CATEGORIES = [
-  { id: "all", label: "All" },
-  { id: "residential", label: "Residential" },
-  { id: "commercial", label: "Commercial" },
-];
-
+const FILTERS = [{ id: "all", label: "All" }, ...ROOMS];
 
 /* Editorial rhythm: one large featured tile per page of results, not a wide
    tile every four — the old "every fourth" rule produced a different number
@@ -28,40 +24,105 @@ const spanFor = (index) =>
   index === 0
     ? "col-span-2 h-72 sm:row-span-2 sm:h-auto"
     : index === 5
-      ? "max-sm:col-span-2 h-48 sm:h-auto" // completes the last phone row
+      ? "max-lg:col-span-2 h-48 sm:h-auto" // completes the last row on phones and tablets
       : "h-48 sm:h-auto";
 
-export default function Gallery() {
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
-  const ref = useReveal([activeCategory, visibleLimit]);
-  const [favorites, setFavorites] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
-    } catch {
-      return [];
-    }
+/** A soft blur of the room, from its smallest copy. It fills whatever the whole
+    picture does not, so no room is ever cropped or stretched past its size. */
+function Blur({ src, className = "" }) {
+  return (
+    <img
+      src={src}
+      {...responsive(src, "1px")}
+      {...imageSize(src)}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      className={`absolute inset-0 h-full w-full scale-125 object-cover blur-2xl ${className}`}
+    />
+  );
+}
+
+/** The width of the screen behind the room, melting from one to the next. */
+function Backdrop({ src }) {
+  const [{ top, under }, setPair] = useState({ top: src, under: null });
+  if (top !== src) setPair({ top: src, under: top });
+  return (
+    <span className="absolute inset-0 -z-[1] overflow-hidden bg-sage-100" aria-hidden="true">
+      {[under, top].filter(Boolean).map((item) => (
+        <Blur key={item} src={item} className={item === top && under ? "z-[1] backdrop-in" : ""} />
+      ))}
+    </span>
+  );
+}
+
+/** The room itself, always whole. A new one waits until it has loaded, then opens
+    across the last from the side the visitor is heading to, so it never
+    flashes or jumps. The movement itself is in globals.css (.room). */
+function Stage({ design, heading }) {
+  const [{ top, under }, setPair] = useState({ top: design, under: null });
+  const [ready, setReady] = useState(true);
+  if (top.id !== design.id) {
+    setPair({ top: design, under: top });
+    setReady(false);
+  }
+  return [under, top].filter(Boolean).map((item) => {
+    const isTop = item === top;
+    const moving = under && ready ? (isTop ? "room-in" : "room-out") : "";
+    return (
+      <span
+        key={item.id}
+        className={`room absolute inset-0 block overflow-hidden ${isTop ? "z-[1]" : ""} ${isTop && !ready ? "invisible" : ""} ${moving}`}
+        style={{ "--from": heading }}
+      >
+        <Blur src={item.src} />
+        <img
+          ref={isTop ? (img) => img?.complete && img.naturalWidth > 0 && setReady(true) : undefined}
+          src={item.src}
+          {...responsive(item.src, "(min-width: 1024px) 720px, 100vw")}
+          {...imageSize(item.src)}
+          alt={isTop ? item.alt : ""}
+          loading="lazy"
+          decoding="async"
+          onLoad={isTop ? () => setReady(true) : undefined}
+          onError={(event) => {
+            handleImageError(event);
+            setReady(true);
+          }}
+          className="relative h-full w-full object-contain"
+        />
+      </span>
+    );
   });
+}
+
+/**
+ * The gallery, by room. The homepage shows one room across the full width of the
+ * screen, with its quote button and the other rooms laid over it; `full` is
+ * the /gallery page, a grid with its own heading.
+ */
+export default function Gallery({ full = false }) {
+  const [activeRoom, setActiveRoom] = useState("all");
+  const ref = useReveal([activeRoom]);
+  const stripRef = useRef(null);
+  const swipeFrom = useRef(null);
+  const [current, setCurrent] = useState(0);
+  const [heading, setHeading] = useState(1);
+  const { saved, isSaved, toggle, save } = useSavedDesigns();
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
-  useEffect(() => {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
-  }, [favorites]);
-
-  const filteredImages = useMemo(
-    () =>
-      activeCategory === "all"
-        ? IMAGES
-        : IMAGES.filter((img) => img.category === activeCategory),
-    [activeCategory],
+  const visibleImages = useMemo(
+    () => (activeRoom === "all" ? IMAGES : IMAGES.filter((img) => img.room === activeRoom)),
+    [activeRoom],
   );
 
-  const visibleImages = useMemo(() => filteredImages.slice(0, visibleLimit), [filteredImages, visibleLimit]);
-
-  const toggleFavorite = (id) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((favId) => favId !== id) : [...prev, id],
-    );
+  /** To the form on this page when there is one, otherwise the link's page. */
+  const goToQuote = (event, design) => {
+    if (design) save(design.id);
+    trackEvent("design_quote", { design: design?.id ?? "saved_list" });
+    setLightboxIndex(null);
+    startQuote(event, { source: "designs" });
   };
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
@@ -91,77 +152,189 @@ export default function Gallery() {
     };
   }, [lightboxIndex, closeLightbox, stepLightbox]);
 
+  /** Shows one interior and brings its small picture into view, without moving the page. */
+  const show = (index) => {
+    const next = (index + visibleImages.length) % visibleImages.length;
+    setHeading(index < current ? -1 : 1);
+    setCurrent(next);
+    // Fetch the rooms either side, so the next step starts at once.
+    [next + 1, next - 1].forEach((i) => {
+      const near = visibleImages[(i + visibleImages.length) % visibleImages.length];
+      Object.assign(new Image(), { sizes: "(min-width: 1024px) 720px, 100vw", srcset: responsive(near.src).srcSet ?? "", src: near.src });
+    });
+    const strip = stripRef.current;
+    const thumb = strip?.children[next];
+    if (thumb) strip.scrollTo?.({ left: thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2, behavior: "smooth" });
+  };
+
+  const chosen = visibleImages[current];
   const active = lightboxIndex !== null ? visibleImages[lightboxIndex] : null;
 
   return (
     <section
       id="gallery"
-      className="section scroll-mt-16 bg-gradient-to-b from-canvas via-sage-50/40 to-canvas md:scroll-mt-20"
+      className={`relative scroll-mt-16 md:scroll-mt-20 ${full ? "bg-sage-100/50 py-14" : "border-t border-line-strong py-16"}`}
     >
-      {/* A flat canvas background behind a photo grid read as an afterthought
-          — the same dot-paper + blurred-blob treatment used on the other
-          "quiet" sections (Services header, How We Work) instead, since a
-          full photo background here would compete with the gallery's own
-          images rather than support them. */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="dot-paper absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_50%_0%,#000,transparent_70%)]" />
-        <div className="absolute -right-40 top-1/4 h-[30rem] w-[30rem] rounded-full bg-sage-200/40 blur-[140px]" />
-        <div className="absolute -left-32 bottom-0 h-[24rem] w-[24rem] rounded-full bg-gold/[0.14] blur-[130px]" />
-      </div>
-
       <div ref={ref} className="shell relative">
-        <div className="reveal text-center">
-          <span className="eyebrow-center">Design Gallery</span>
-          <h2 className="display display-fluid mt-6 text-ink">
-            The interiors{" "}
-            <span className="accent text-sage-600">we design.</span>
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-[0.96rem] leading-[1.85] text-ink-muted">
-            A sense of the material palette, lighting and detailing our work is
-            built around — every interior we take on is tailored to its people,
-            location and budget, with Avaya Udyog&apos;s signature warmth and
-            detail.
-          </p>
-        </div>
+        {!full && (
+          <>
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-8">
+              <div>
+              <h2 className="font-display text-[clamp(1.75rem,7.4vw,2.4rem)] font-normal leading-[1.15] tracking-[-0.02em] text-ink lg:text-[clamp(2rem,2.7vw,2.4rem)]">
+                The interiors we design and build.
+              </h2>
+              <p className="mt-3 text-[1.05rem] leading-[1.6] text-ink-soft">Pick one you like. We&apos;ll quote to build it for you.</p>
+              </div>
+              <Link
+                href="/gallery"
+                className="inline-flex items-center gap-2 self-start py-1 text-[1rem] text-ink underline decoration-ink/30 underline-offset-[6px] transition-colors duration-300 hover:decoration-ink"
+              >
+                View full gallery <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </div>
+          </>
+        )}
 
-        {/* Filters — a segmented pill rail. */}
+        {/* Rooms: one swipeable row on phones, wrapping on larger screens. */}
         <div
-          className="reveal mt-11 flex justify-center overflow-x-auto px-1 pb-1"
-          data-reveal-delay="0.1s"
+          role="group"
+          aria-label="Choose a room"
+          className={`no-scrollbar -mx-5 flex gap-7 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:justify-between lg:gap-4 lg:border-b lg:border-line-strong lg:px-0 ${full ? "" : "mt-6"}`}
         >
-          <div className="inline-flex shrink-0 gap-1 rounded-full border border-line bg-white/80 p-1.5 shadow-soft backdrop-blur-sm">
-            {CATEGORIES.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => { setActiveCategory(cat.id); setVisibleLimit(PAGE_SIZE); }}
-                  className={`rounded-full px-3.5 py-2.5 text-[0.72rem] font-bold uppercase tracking-[0.08em] transition-all duration-300 ease-smooth sm:px-6 sm:text-[0.84rem] sm:tracking-label ${
-                    isActive
-                      ? "bg-sage-800 text-white shadow-soft"
-                      : "text-ink-muted hover:bg-sage-50 hover:text-sage-700"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
+          {FILTERS.map(({ id, label }) => {
+            const isActive = activeRoom === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => {
+                  setActiveRoom(id);
+                  setCurrent(0);
+                  setHeading(1);
+                  if (stripRef.current) stripRef.current.scrollLeft = 0;
+                }}
+                className={`relative shrink-0 whitespace-nowrap py-3 text-[1rem] transition-colors duration-300 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-ink after:transition-transform after:duration-500 after:ease-smooth lg:after:-bottom-px ${
+                  isActive ? "text-ink after:scale-x-100" : "text-ink-soft after:scale-x-0 hover:text-ink"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 sm:auto-rows-[19rem] lg:grid-cols-3">
+        {!full && (
+          <>
+            <div className="relative isolate ml-[calc(50%-50vw)] mt-6 w-screen pb-5 sm:py-8 lg:mt-7">
+              <Backdrop src={chosen.src} />
+              <div className="shell grid gap-3 max-sm:px-0 lg:grid-cols-[20.5rem_minmax(0,1fr)]">
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(current)}
+                  onTouchStart={(event) => (swipeFrom.current = event.touches[0].clientX)}
+                  onTouchEnd={(event) => {
+                    const moved = event.changedTouches[0].clientX - swipeFrom.current;
+                    if (Math.abs(moved) > 45) show(current + (moved < 0 ? 1 : -1));
+                  }}
+                  aria-label={`View ${chosen.title} full size`}
+                  className="relative isolate block aspect-[4/3] w-full cursor-zoom-in overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white lg:col-start-2 lg:row-start-1"
+                >
+                  <Stage design={chosen} heading={heading} />
+                </button>
+
+                <div className="clear-blur is-firm flex flex-col p-5 max-sm:mx-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:p-6 lg:col-start-1 lg:row-start-1 lg:flex-col lg:items-stretch lg:p-7">
+                  <div aria-live="polite">
+                    <h3 key={chosen.id} className="room-name font-display text-[1.45rem] font-normal leading-tight tracking-[-0.015em] lg:text-[1.75rem]">
+                      {chosen.title}
+                    </h3>
+                    <p className="mt-2 text-[1rem] lg:mt-3">{chosen.meta}</p>
+                    {chosen.source === "render" && <p className="mt-0.5 text-[0.9rem]">3D view by our studio</p>}
+                  </div>
+                  <div className="mt-5 flex gap-2 sm:mt-0 sm:shrink-0">
+                    <Link
+                      href="/free-quote"
+                      onClick={(event) => goToQuote(event, chosen)}
+                      className="btn-primary flex-1 whitespace-nowrap !rounded-none !px-4"
+                    >
+                      Get a quote to build this
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggle(chosen.id)}
+                      aria-label={isSaved(chosen.id) ? `Remove ${chosen.title} from favorites` : `Add ${chosen.title} to favorites`}
+                      aria-pressed={isSaved(chosen.id)}
+                      className="flex w-[3.25rem] shrink-0 items-center justify-center border border-ink/40 transition-colors duration-300 hover:border-ink hover:bg-white/60"
+                    >
+                      <Heart size={19} strokeWidth={1.5} className={isSaved(chosen.id) ? "fill-current" : ""} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-3 max-sm:px-5 sm:flex-row lg:col-span-2">
+                  <div className="flex shrink-0 sm:h-[4.875rem]">
+                    {[[-1, "Previous interior", ChevronLeft], [1, "Next interior", ChevronRight]].map(([direction, label, Icon]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-label={label}
+                        onClick={() => show(current + direction)}
+                        className="clear-blur is-firm flex min-h-12 w-14 items-center justify-center transition-colors duration-300 hover:!bg-ink hover:text-white"
+                      >
+                        <Icon size={20} strokeWidth={1.5} />
+                      </button>
+                    ))}
+                    <p className="clear-blur is-firm flex items-center justify-center whitespace-nowrap px-4 text-[0.95rem] tabular-nums max-sm:ml-auto sm:w-24 sm:px-0">
+                      {current + 1} of {visibleImages.length}
+                    </p>
+                  </div>
+                  <div
+                    ref={stripRef}
+                    role="group"
+                    aria-label="Choose an interior"
+                    className="no-scrollbar relative flex min-w-0 gap-3 overflow-x-auto max-sm:-mx-5 max-sm:gap-2 max-sm:px-5"
+                  >
+                    {visibleImages.map((img, index) => (
+                      <button
+                        key={img.id}
+                        type="button"
+                        aria-label={`Show ${img.title}`}
+                        aria-pressed={index === current}
+                        onClick={() => show(index)}
+                        className="group relative h-[4.875rem] w-[6.5rem] shrink-0 overflow-hidden bg-sage-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+                      >
+                        <img
+                          src={img.src}
+                          {...responsive(img.src, "110px")}
+                          {...imageSize(img.src)}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          onError={handleImageError}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-110"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-0 border-white transition-[border-width] duration-300 ${index === current ? "border-4" : "border"}`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {full && (
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:auto-rows-[19rem] sm:gap-5 lg:grid-cols-3">
           {visibleImages.map((img, index) => {
-            const isFavorite = favorites.includes(img.id);
+            const isFavorite = isSaved(img.id);
             const isHero = index === 0;
             return (
               <figure
                 key={img.id}
-                className={`reveal group relative overflow-hidden rounded-[1.5rem] bg-sage-100 shadow-soft transition-all duration-500 ease-smooth hover:shadow-lift ${spanFor(
-                  index,
-                )}`}
-                data-reveal-delay={`${(index % 3) * 0.08}s`}
+                className={`group relative overflow-hidden bg-sage-100 ${spanFor(index)}`}
               >
                 <button
                   type="button"
@@ -179,96 +352,77 @@ export default function Gallery() {
                     onError={handleImageError}
                     className="h-full w-full object-cover transition-transform duration-[1100ms] ease-smooth group-hover:scale-[1.06]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-sage-950/80 via-sage-950/10 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-95" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-sage-950/85 via-sage-950/15 via-35% to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-95" />
 
                   <span className="absolute left-4 top-4 flex h-9 w-9 translate-y-1 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white opacity-0 backdrop-blur-md transition-all duration-500 ease-smooth group-hover:translate-y-0 group-hover:opacity-100">
                     <Maximize2 size={14} />
                   </span>
 
                   <figcaption className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                    <span className="hidden text-[0.7rem] font-bold uppercase tracking-label text-gold-light sm:block">
-                      {img.meta}
-                    </span>
                     <span
-                      className={`mt-2 block font-display font-semibold leading-tight text-white ${isHero ? "text-[1.5rem]" : "text-[1rem] sm:text-[1.2rem]"}`}
+                      className={`block font-display font-normal leading-tight text-white ${isHero ? "text-[1.5rem]" : "text-[1rem] sm:text-[1.2rem]"}`}
                     >
                       {img.title}
                     </span>
+                    <span className="mt-1 hidden text-[0.88rem] text-white/85 sm:block">{img.meta}</span>
                   </figcaption>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => toggleFavorite(img.id)}
+                  onClick={() => toggle(img.id)}
                   aria-label={
                     isFavorite
                       ? `Remove ${img.title} from favorites`
                       : `Add ${img.title} to favorites`
                   }
                   aria-pressed={isFavorite}
-                  className={`absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 hover:scale-110 ${
+                  className={`absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 hover:scale-110 ${
                     isFavorite
                       ? "border-gold/60 bg-gold text-sage-950"
-                      : "border-white/25 bg-white/15 text-white opacity-0 group-hover:opacity-100"
+                      : "border-white/40 bg-sage-950/45 text-white hover:bg-sage-950/70"
                   }`}
                 >
-                  <Heart size={15} className={isFavorite ? "fill-current" : ""} />
+                  <Heart size={18} className={isFavorite ? "fill-current" : ""} />
                 </button>
               </figure>
             );
           })}
         </div>
+        )}
 
-        {/* Only shown once there's actually more to see — hidden as soon as
-            a filter's results fit within one page. */}
-        {visibleLimit < filteredImages.length && (
-          <div className="reveal mt-10 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setVisibleLimit((n) => n + PAGE_SIZE)}
-              className="group inline-flex items-center gap-2 rounded-full border border-line-strong bg-white px-7 py-3 text-[0.8rem] font-bold uppercase tracking-label text-sage-700 shadow-soft transition-all duration-300 hover:border-sage-400 hover:bg-sage-50"
-            >
-              View more
-              <Plus size={14} className="transition-transform duration-300 group-hover:rotate-90" />
-            </button>
+        {saved.length > 0 && (
+          <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 bg-sage-900 p-4 text-white ${full ? "sticky bottom-20 z-20 mt-8 shadow-float sm:bottom-6 sm:p-5" : "mt-4"}`}>
+            <div className="flex gap-1.5" aria-hidden="true">
+              {saved.slice(0, 4).map((design) => (
+                <img
+                  key={design.id}
+                  src={design.src}
+                  {...responsive(design.src, "48px")}
+                  {...imageSize(design.src)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-12 w-12 object-cover"
+                />
+              ))}
+            </div>
+            <p className="flex-1">
+              {saved.length} {saved.length === 1 ? "interior" : "interiors"} saved
+            </p>
+            <Link href="/free-quote" onClick={(event) => goToQuote(event)} className="btn !rounded-none bg-white px-6 py-3 text-sage-900 hover:bg-gold-soft">
+              Get a quote for {saved.length === 1 ? "it" : "these"}
+            </Link>
           </div>
         )}
 
-        {/* text-ink-dark isn't a real token (see tailwind.config.js's ink
-            scale) — it silently fell back to plain black, clashing with
-            every deliberately-picked color around it. Framed properly now,
-            with the gold hairline device used for closing statements
-            elsewhere on the page. */}
-        <div className="reveal mt-14 flex flex-col items-center gap-4 text-center">
-          <span className="hair-gold w-16" aria-hidden="true" />
-          <p className="max-w-xl font-display text-[1.3rem] font-medium leading-relaxed text-ink">
-            Every space we design is{" "}
-            <span className="text-sage-600">custom-tailored</span> to our
-            clients&apos; unique vision and lifestyle.
-          </p>
-          <a
-            href="https://www.instagram.com/avayaudyog/"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackInstagramClick("gallery")}
-            className="group mt-2 flex w-full max-w-xl items-center gap-4 rounded-[1.5rem] border border-line-strong bg-white p-4 text-left shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-sage-400 hover:shadow-lift sm:p-5"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#833ab4] via-[#fd1d1d] to-[#fcb045] text-white shadow-soft">
-              <Instagram size={20} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[0.7rem] font-bold uppercase tracking-label text-sage-600">Follow our latest work</span>
-              <span className="mt-1 block font-display text-[1.1rem] font-semibold text-ink">@avayaudyog on Instagram</span>
-            </span>
-            <ArrowUpRight size={18} className="shrink-0 text-sage-400 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-        </div>
+        <InstagramStrip location="gallery" />
       </div>
 
       {/* ---------- Lightbox ---------- */}
       {active && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-sage-950/92 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-sage-950/95 p-4 backdrop-blur-md sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-label={active.title}
@@ -280,24 +434,24 @@ export default function Gallery() {
           >
             <div className="mb-4 flex items-start justify-between gap-3 sm:gap-6">
               <div>
-                <span className="block text-[0.72rem] font-bold uppercase tracking-label text-gold-light">
+                <span className="block text-[0.95rem] text-white/75">
                   {active.meta}
                 </span>
-                <h3 className="mt-1.5 font-display text-xl font-semibold text-white sm:text-2xl">
+                <h3 className="mt-1.5 font-display text-xl font-normal text-white sm:text-2xl">
                   {active.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={closeLightbox}
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-all duration-300 hover:rotate-90 hover:border-gold/60 hover:text-gold-light"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center border border-white/20 text-white transition-all duration-300 hover:border-white"
                 aria-label="Close image viewer"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="relative overflow-hidden rounded-[1.5rem] border border-white/10">
+            <div className="relative overflow-hidden border border-white/10">
               <img
                 src={active.src}
                 {...responsive(active.src)}
@@ -310,7 +464,7 @@ export default function Gallery() {
               <button
                 type="button"
                 onClick={() => stepLightbox(-1)}
-                className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-sage-950/60 text-white backdrop-blur-md transition-colors hover:border-gold/60 hover:text-gold-light sm:left-4 sm:h-11 sm:w-11"
+                className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/20 bg-sage-950/60 text-white backdrop-blur-md transition-colors hover:border-white sm:left-4 sm:h-11 sm:w-11"
                 aria-label="Previous image"
               >
                 <ChevronLeft size={19} />
@@ -318,16 +472,32 @@ export default function Gallery() {
               <button
                 type="button"
                 onClick={() => stepLightbox(1)}
-                className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-sage-950/60 text-white backdrop-blur-md transition-colors hover:border-gold/60 hover:text-gold-light sm:right-4 sm:h-11 sm:w-11"
+                className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/20 bg-sage-950/60 text-white backdrop-blur-md transition-colors hover:border-white sm:right-4 sm:h-11 sm:w-11"
                 aria-label="Next image"
               >
                 <ChevronRight size={19} />
               </button>
             </div>
 
-            <p className="mt-4 text-center text-[0.74rem] font-semibold uppercase tracking-label text-white/40">
-              {lightboxIndex + 1} / {visibleImages.length}
-            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-[0.92rem] tabular-nums text-white/75">
+                {lightboxIndex + 1} of {visibleImages.length}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => toggle(active.id)}
+                  aria-pressed={isSaved(active.id)}
+                  className="btn !rounded-none border border-white/35 px-5 py-3 text-white hover:border-gold-light"
+                >
+                  <Heart size={16} className={isSaved(active.id) ? "fill-current text-gold-light" : ""} aria-hidden="true" />
+                  {isSaved(active.id) ? "Saved" : "Save"}
+                </button>
+                <Link href="/free-quote" onClick={(event) => goToQuote(event, active)} className="btn !rounded-none bg-white px-6 py-3 text-sage-900 hover:bg-gold-soft">
+                  Get a quote to build this
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       )}

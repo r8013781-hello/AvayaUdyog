@@ -117,13 +117,13 @@ describe("navigation lists", () => {
     });
   });
 
-  it("keeps the phone number and the enquiry button in the header", () => {
+  it("keeps the phone number and the quote button in the header", () => {
     // Neither is in NAV_LINKS — they are rendered separately, so a change to
     // the link list can silently take them with it. Both the desktop bar and
     // the mobile sheet must have them.
     const navbar = source("components/Navbar.jsx");
     expect(navbar.match(/href="tel:\+917980640714"/g) || []).toHaveLength(2);
-    expect(navbar.match(/openContactModal\("/g) || []).toHaveLength(2);
+    expect(navbar.match(/href="\/free-quote"/g) || []).toHaveLength(2);
   });
 
   it("keeps staff login in the footer, not the header", () => {
@@ -149,12 +149,12 @@ describe("navigation lists", () => {
     const services = source("components/Services.jsx");
     ["design-consultation", "turnkey-execution"].forEach((id) => {
       expect(services, `Services.jsx is missing id "${id}"`).toMatch(
-        new RegExp(`id: "${id}"`),
+        new RegExp(`id="${id}"`),
       );
     });
 
     const OWNERS = {
-      about: "components/About.jsx",
+      about: "components/AboutCompany.jsx",
       services: "components/Services.jsx",
       "how-we-work": "components/HowWeWork.jsx",
       gallery: "components/Gallery.jsx",
@@ -164,10 +164,10 @@ describe("navigation lists", () => {
       "for-homes": "components/AudienceRoutes.jsx",
       "for-business": "components/AudienceRoutes.jsx",
       "your-part": "components/YourPart.jsx",
-      principles: "components/Principles.jsx",
+      "free-quote": "components/QuoteBand.jsx",
     };
     Object.entries(OWNERS).forEach(([id, file]) => {
-      expect(source(file), `${file} should render id="${id}"`).toMatch(`id="${id}"`);
+      expect(source(file), `${file} should render id="${id}"`).toMatch(new RegExp(`id(=|: )"${id}"`));
     });
   });
 
