@@ -10,7 +10,8 @@ vi.mock("../lib/crm/notifications", () => ({ useToast: () => toast }));
 import ReviewReply from "../components/crm/ReviewReply";
 
 const review = (over) => ({
-  id: 3, source: "google", authorName: "Suraj Shaw", rating: 5, text: "Great work", replyText: null, ...over,
+  id: 3, source: "google", authorName: "Suraj Shaw", rating: 5, text: "Great work", replyText: null,
+  reviewedAt: "2027-01-05T09:00:00Z", ...over,
 });
 
 describe("suggested replies", () => {
@@ -55,6 +56,11 @@ describe("suggested replies", () => {
     expect(needsReply(review({ replyText: "Thanks" }))).toBe(false);
     expect(needsReply(review({ source: "manual" }))).toBe(false);
   });
+
+  it("does not ask about reviews from before the listing was connected", () => {
+    expect(needsReply(review({ reviewedAt: "2026-12-27T18:00:00Z" }))).toBe(false);
+    expect(needsReply(review({ reviewedAt: "2026-12-28T12:00:00Z" }))).toBe(true);
+  });
 });
 
 describe("ReviewReply", () => {
@@ -72,6 +78,13 @@ describe("ReviewReply", () => {
     fireEvent.click(screen.getByRole("button", { name: "Post reply" }));
     await waitFor(() => expect(onReplied).toHaveBeenCalled());
     expect(replyToReview).toHaveBeenCalledWith(3, { text: draftReply(review()), replace: false });
+  });
+
+  it("keeps the box closed on an older review until it is asked for", () => {
+    show({ reviewedAt: "2026-12-10T09:00:00Z" });
+    expect(screen.queryByLabelText("Reply on Google")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Write a reply" }));
+    expect(screen.getByLabelText("Reply on Google")).toHaveValue(draftReply(review()));
   });
 
   it("keeps the text when Google refuses", async () => {

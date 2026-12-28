@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, MessageSquareReply, Pencil, Send } from "lucide-react";
 import { api } from "../../lib/crm/api";
 import { useToast } from "../../lib/crm/notifications";
-import { draftReply, personalReplyReason } from "../../lib/crm/reviewReplies";
+import { draftReply, needsReply, personalReplyReason } from "../../lib/crm/reviewReplies";
 
 const MAX_LENGTH = 1000;
 
@@ -12,6 +12,7 @@ const MAX_LENGTH = 1000;
 export default function ReviewReply({ review, connected, onReplied }) {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(() => needsReply(review));
   const [text, setText] = useState(() => draftReply(review));
   const [posting, setPosting] = useState(false);
   const replied = Boolean(review.replyText);
@@ -59,6 +60,18 @@ export default function ReviewReply({ review, connected, onReplied }) {
         </div>
         <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-ink-soft">{review.replyText}</p>
       </div>
+    );
+  }
+
+  if (!replied && !open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-4 inline-flex items-center gap-1.5 self-start text-xs font-bold text-sage-700 underline-offset-4 transition hover:underline"
+      >
+        <MessageSquareReply size={13} aria-hidden="true" /> Write a reply
+      </button>
     );
   }
 
